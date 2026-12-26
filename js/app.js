@@ -10,7 +10,8 @@ import { CENTRE, FIRST_DAY, roomsOn } from "./public-facts.js";
 import { errandFor } from "./colleague.js";
 import { Sheets } from "./sheets.js";
 import { endingLines } from "./ending.js";
-import { backdrop, OBJECTS, PORCH, PHOTOS, STAMP, print } from "./art.js";
+import { lights, PORCH, PHOTOS, SEAL, picture, lit, print } from "./art.js";
+import { ROOM } from "./room-map.js";
 
 const $ = (selector) => document.querySelector(selector);
 const MOST_ANSWERS = 8;
@@ -86,6 +87,7 @@ class DeskApp {
 
   heard(event) {
     if (event.type === "open" && event.by === "colleague" && this.model?.running) this.addStop(event);
+    if (["open", "errand", "sealed"].includes(event.type)) this.passTime();
     if (event.type === "change") {
       this.askAgain();
       this.drawAnswers();
@@ -132,15 +134,38 @@ class DeskApp {
 
   // ---------------------------------------------------------------- the scene
 
+  /** The room is one picture. Each tool in it is a real button, laid over its outline. */
   drawScene() {
-    const button = (id) => h("button", { type: "button", class: `thing thing-${id}`, id: `thing-${id}`, onclick: () => this.openTool(id) }, drawing(OBJECTS[id]), h("span", { class: "tag" }));
-    $("#scene").replaceChildren(
-      h("div", { class: "picture" },
-        drawing(backdrop(true), "wide"), drawing(backdrop(false), "narrow"),
-        h("button", { type: "button", class: "thing thing-door", id: "thing-door", onclick: () => this.leave() }, h("span", { class: "tag" })),
-        ["schedule", "board", "guestbook", "binder", "ledger"].map(button),
-        h("button", { type: "button", class: "thing thing-pad", id: "thing-pad", onclick: () => { $("#pad").scrollIntoView({ behavior: calm() ? "auto" : "smooth", block: "center" }); $("#say").focus({ preventScroll: true }); } }, drawing(OBJECTS.pad), h("span", { class: "tag" })),
-        h("div", { class: "trace", id: "trace", "aria-hidden": "true" })));
+    const thing = (id, act) => h("button", { type: "button", class: `thing thing-${id}`, id: `thing-${id}`, style: place(id), onclick: act }, drawing(lit(ROOM.wide[id]), "lit wide"), drawing(lit(ROOM.tall[id]), "lit narrow"), h("span", { class: "tag" }));
+    const place = (id) => ["wide", "tall"].map((frame) => { const { x, y, w, h: tall } = ROOM[frame][id]; return `--${frame}: ${y}% auto auto ${x}%; --${frame}-w: ${w}%; --${frame}-h: ${tall}%`; }).join("; ");
+    $("#scene .picture").append(
+      thing("door", () => this.leave()),
+      ...["schedule", "board", "guestbook", "binder", "ledger"].map((id) => thing(id, () => this.openTool(id))),
+      thing("pad", () => { $("#pad").scrollIntoView({ behavior: calm() ? "auto" : "smooth", block: "center" }); $("#say").focus({ preventScroll: true }); }),
+      h("div", { class: "trace", id: "trace", "aria-hidden": "true" }));
+    this.passTime();
+  }
+
+  /**
+   * The morning moves one step for each tool opened and each errand crossed off, and for
+   * nothing else. The later lights are the same picture, laid over the first.
+   */
+  passTime() {
+    const { log, done } = this.desk.state;
+    const steps = new Set(log.filter((entry) => entry.act === "open").map((entry) => entry.tool)).size + Object.values(done).filter(Boolean).length;
+    const now = Math.min(2, steps * 0.4);
+    $("#desk-view").style.setProperty("--hour", now);
+    for (const nth of [1, 2]) {
+      const show = Math.max(0, Math.min(1, now - nth + 1));
+      let layer = $(`#scene .light-${nth}`);
+      if (!layer && !show) continue;
+      if (!layer) {
+        layer = lights(nth);
+        $("#scene .picture").insertBefore(layer, $("#thing-door"));
+      }
+      const image = layer.querySelector("img");
+      image.decode().then(() => { layer.style.opacity = show; }, () => { /* The earlier light stays. */ });
+    }
   }
 
   labelScene() {
@@ -205,17 +230,17 @@ class DeskApp {
       h("ol", { class: "errands" }, ERRANDS.map((errand) => {
         const finished = Boolean(done[errand.id]);
         const open = this.byHand === errand.id;
-        return h("li", { class: finished ? "finished" : "" },
-          errand === first && !this.answers.length ? h("span", { class: "start-here hand", "aria-hidden": "true" }, this.l(S.start)) : "",
+        return h("li", { class: finished ? "finished" : errand === first ? "next" : "" },
           h("label", { class: "errand-text" },
             h("input", { type: "checkbox", checked: finished, "aria-label": `${this.l(S.cross)}: ${this.l(errand.text)}`, title: this.l(finished ? S.crossed : S.cross), data: { f: `tick-${errand.id}` }, onchange: (event) => this.desk.crossOff(errand.id, event.target.checked) }),
             h("span", {}, this.l(errand.text))),
-          h("div", { class: "row errand-acts" },
-            finished ? "" : h("button", { type: "button", class: `button${errand === first ? " strong" : ""}`, data: { f: `ask-${errand.id}` }, onclick: () => this.askWords(this.l(errand.ask), "picked") }, this.l(S.ask)),
+          h("div", { class: "errand-acts" },
+            finished ? "" : h("button", { type: "button", class: errand === first ? "button strong" : "button", data: { f: `ask-${errand.id}` }, onclick: () => this.askWords(this.l(errand.ask), "picked"), "aria-label": errand === first ? null : `${this.l(S.ask)}: ${this.l(errand.text)}` }, this.l(errand === first ? S.ask : S.askShort)),
             finished ? "" : h("button", { type: "button", class: "quiet", "aria-expanded": String(open), data: { f: `hand-${errand.id}` }, onclick: () => { this.byHand = open ? "" : errand.id; this.drawMemo(); } }, this.l(S.byHand)),
             ),
           open && !finished ? h("div", { class: "hand-path" }, h("p", {}, this.l(S.handPath)), h("ol", {}, errand.tools.map((tool) => h("li", {}, h("button", { type: "button", class: "quiet", data: { f: `go-${errand.id}-${tool}` }, onclick: () => this.openTool(tool, this.handPage(errand.id, tool)) }, this.l(TOOLS[tool].name)))))) : "");
-      })));
+      })),
+      h("p", { class: "small memo-foot" }, this.l(S.memoFoot)));
   }
 
   handPage(errand, tool) {
@@ -423,7 +448,7 @@ class DeskApp {
 
   picture(id) {
     const post = this.desk.state.board.find((one) => one.id === id);
-    return post && PHOTOS[post.art] ? h("figure", { class: "found-photo" }, drawing(PHOTOS[post.art], "photo"), h("figcaption", { class: "hand" }, this.l(post.caption))) : "";
+    return post && PHOTOS[post.art] ? h("figure", { class: "found-photo" }, picture(PHOTOS[post.art], "photo"), h("figcaption", { class: "hand" }, this.l(post.caption))) : "";
   }
 
   receipts(answer) {
@@ -495,7 +520,7 @@ class DeskApp {
           : stopped ? h("p", { class: "seal-words" }, this.l(answer.handTo ? S.cannotSeal : this.desk.rulingWords(draft.ruling)))
             : h("div", { class: "seal-acts" },
               answer.sealWords ? h("p", { class: "seal-words" }, this.l(answer.sealWords)) : "",
-              h("button", { type: "button", class: "button seal", data: { f: `seal-${draft.id}` }, onclick: sealIt }, drawing(STAMP, "stamp"), this.l(S.press)),
+              h("button", { type: "button", class: "button seal", data: { f: `seal-${draft.id}` }, onclick: sealIt }, picture(SEAL, "stamp"), this.l(S.press)),
               onPass ? "" : h("button", { type: "button", class: "quiet", data: { f: `tear-${draft.id}` }, onclick: () => this.desk.discardDraft(draft.id) }, this.l(S.tear)))));
   }
 
@@ -613,6 +638,7 @@ class DeskApp {
   drawSheet() {
     const { tool, from } = this.view;
     if (!tool) return;
+    $("#sheet").dataset.tool = tool;
     redraw($("#sheet"),
       h("div", { class: "sheet-head" },
         h("div", {}, h("h2", { id: "sheet-title", tabindex: "-1" }, this.l(TOOLS[tool].name)), h("p", { class: "small" }, this.l(TOOLS[tool].where))),
@@ -670,11 +696,10 @@ class DeskApp {
 
   drawEnding() {
     $("#ending").replaceChildren(
-      h("div", { class: "porch" }, drawing(PORCH)),
+      h("div", { class: "porch" }, picture(PORCH)),
       h("div", { class: "end-words" },
-        h("h1", { tabindex: "-1" }, this.l(S.endTitle)),
-        h("p", { class: "end-intro" }, this.l(S.endIntro)),
-        h("ol", { class: "places" }, endingLines(this.desk.state).map((line) => h("li", {}, h("p", { class: "hand place-line" }, this.l(line.place)), h("p", {}, this.l(line.did))))),
+        h("div", { class: "end-hello" }, h("h1", { tabindex: "-1" }, this.l(S.endTitle)), h("p", { class: "end-intro" }, this.l(S.endIntro))),
+        h("ol", { class: "places" }, endingLines(this.desk.state).map((line) => h("li", {}, h("p", { class: "place-line" }, this.l(line.place)), h("p", {}, this.l(line.did))))),
         h("p", { class: "name-it" }, this.l(S.endName)),
         h("p", { class: "measured" }, this.l(S.endMeasured)),
         h("div", { class: "row" },

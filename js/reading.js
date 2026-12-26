@@ -1,7 +1,5 @@
-// The reading pages: the language switch and the drawing at the top.
+// The reading pages: the language switch.
 import { settings } from "./morning.js";
-import { drawing } from "./dom.js";
-import { PORCH } from "./art.js";
 
 function show() {
   document.documentElement.lang = settings.lang;
@@ -11,6 +9,5 @@ function show() {
   document.title = document.querySelector(`h1 [data-lang="${settings.lang}"]`)?.textContent || document.title;
 }
 
-document.querySelector(".porch")?.append(drawing(PORCH));
 document.querySelector("#lang").addEventListener("click", () => { settings.setLang(settings.lang === "en" ? "ko" : "en"); show(); });
 show();

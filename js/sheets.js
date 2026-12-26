@@ -1,9 +1,9 @@
 // The five old tools, opened. Each can be read and changed by hand, with nobody's help.
 // Everything a receipt can point at carries data-place, so the page can show it in place.
-import { h, drawing } from "./dom.js";
+import { h } from "./dom.js";
 import { say, t, dayName, dayShort, weekdayName } from "./words.js";
 import { WEEK, VISITOR, STAFF, ROLES, POSTS, DAY_TAGS, TAG_NAMES, TODAY } from "./world.js";
-import { PHOTOS } from "./art.js";
+import { PHOTOS, picture } from "./art.js";
 import { S } from "./strings.js";
 
 export class Sheets {
@@ -166,10 +166,10 @@ export class Sheets {
           h("button", {
             type: "button", class: "post-title", "aria-expanded": String(open), data: { f: `post-${post.id}` },
             onclick: () => { view.page = open ? "" : post.id; if (!open) this.desk.opened("hand", "board", post.id); this.app.drawSheet(); },
-          }, h("span", { class: "post-no" }, post.id.slice(1)), h("span", {}, this.l(post.title)), h("time", { datetime: post.date }, post.date.slice(0, 7).replace("-", "."))),
+          }, h("span", { class: "post-no" }, `${post.id.slice(1)} · `, h("time", { datetime: post.date }, post.date.slice(0, 7).replace("-", "."))), h("span", { class: "post-name" }, this.l(post.title))),
           open ? h("div", { class: "post-body" },
             h("p", {}, this.l(post.body)),
-            PHOTOS[post.art] ? h("figure", {}, drawing(PHOTOS[post.art], "photo"),
+            PHOTOS[post.art] ? h("figure", {}, picture(PHOTOS[post.art], "photo"),
               h("label", {}, this.l(S.boardCaption), h("textarea", { rows: 2, maxlength: 300, class: "hand", value: this.l(post.caption), data: { f: `cap-${post.id}` }, onchange: (event) => this.desk.setCaption(post.id, event.target.value) })))
               : h("p", { class: "small" }, this.l(S.boardNoPhoto))) : "");
       })),
