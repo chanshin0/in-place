@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "in-place/0.1.0",
+  "title": "In Place 0.1.0: receipts, human rules and a human seal",
+  "$defs": {
+    "receipt": {
+      "type": "object",
+      "description": "Where a stated fact was read. A person can open the source at this place and see the value.",
+      "additionalProperties": false,
+      "required": ["source", "place", "value"],
+      "properties": {
+        "source": { "type": "string", "minLength": 1, "description": "The tool or document, by an id the page can open." },
+        "place": { "type": "string", "minLength": 1, "description": "The cell, row, page or line inside it, by an id the page can highlight." },
+        "value": { "description": "The value exactly as it was read, before any wording." },
+        "label": { "description": "Words for a person, such as \"Ledger, row 4, days left\". One string, or one per language." }
+      }
+    },
+    "rule": {
+      "type": "object",
+      "description": "One rule a person wrote. Code applies it. It is never inferred.",
+      "additionalProperties": false,
+      "required": ["id", "by", "who", "when", "verdict"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "by": { "type": "string", "minLength": 1, "description": "The role of the person who wrote it." },
+        "who": { "type": "string", "minLength": 1, "description": "Who it is about, or \"everyone\"." },
+        "when": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "maxProperties": 1,
+          "properties": {
+            "date": { "type": "string", "format": "date" },
+            "weekday": { "type": "integer", "minimum": 0, "maximum": 6, "description": "0 is Sunday." },
+            "tag": { "type": "string", "minLength": 1 }
+          }
+        },
+        "verdict": { "type": "string", "enum": ["hold", "allow"] },
+        "reason": { "description": "Why, in the writer's words. One string, or one per language." }
+      }
+    },
+    "draft": {
+      "type": "object",
+      "description": "Something prepared but not done. It turns into a record only through a person's press.",
+      "additionalProperties": false,
+      "required": ["id", "version", "kind", "payload", "receipts", "from", "status"],
+      "properties": {
+        "id": { "type": "string" },
+        "version": { "type": "integer", "minimum": 1 },
+        "kind": { "type": "string" },
+        "payload": { "type": "object" },
+        "receipts": { "type": "array", "items": { "$ref": "#/$defs/receipt" } },
+        "from": { "type": "string", "description": "Who prepared it." },
+        "status": { "type": "string", "enum": ["draft", "sealed"] },
+        "sealedBy": { "type": "string", "description": "The role that pressed the seal." },
+        "ruling": { "description": "The decision that applied: {status, rules}, or null." }
+      }
+    }
+  }
+}
