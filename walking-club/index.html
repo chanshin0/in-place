@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>The Slow Walkers. The club-room board</title>
   <meta name="description" content="The noticeboard of an invented walking club. Its agent asks a second website, the centre's desk, for a room. The paper sheet stays the truth, and only the organiser pins a notice.">
-  <meta name="theme-color" content="#e9e2d3">
+  <meta name="theme-color" content="#f3ead6">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="js/page.js"></script>
@@ -22,10 +22,16 @@
   </header>
 
   <main>
-    <div class="hello">
-      <div id="walkers"></div>
-      <h1 data-t="headline">The walkers meet at seven. Is there a room for them?</h1>
-      <p data-t="intro">You are Dami, who organises the trip. Ask the centre, write to it, and tell the members. The paper sheet decides who is coming.</p>
+    <div class="room">
+      <picture>
+        <source type="image/avif" media="(max-width: 640px)" srcset="../pictures/club-tall.avif" width="900" height="900">
+        <source type="image/avif" srcset="../pictures/club-wide-1280.avif 1280w, ../pictures/club-wide.avif 1920w" sizes="100vw">
+        <img src="../pictures/club-wide.webp" width="1920" height="800" alt="" fetchpriority="high">
+      </picture>
+      <div class="hello">
+        <h1 data-t="headline">The walkers meet at seven. Is there a room for them?</h1>
+        <p data-t="intro">You are Dami, who organises the trip. Ask the centre, write to it, and tell the members. The paper sheet decides who is coming.</p>
+      </div>
     </div>
 
     <div class="board">

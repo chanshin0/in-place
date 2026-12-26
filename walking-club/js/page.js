@@ -1,7 +1,7 @@
 // The page: draws the board, and turns the organiser's presses into changes on it.
 import { h, drawing, redraw, calm } from "../../js/dom.js";
 import { say, dayName, dayShort, t } from "../../js/words.js";
-import { print } from "../../js/art.js";
+import { print, picture, SEAL } from "../../js/art.js";
 import { board, settings } from "./room.js";
 import { nameOf, ROLES, RULES } from "./board.js";
 import { DAYS, NIGHTS } from "./public.js";
@@ -12,9 +12,6 @@ const $ = (selector) => document.querySelector(selector);
 /** A letter's number stays on one line: a word joiner follows its hyphen. */
 const l = (value) => say(value, settings.lang).replace(/L-(?=\d)/g, "L-\u2060");
 const TICK = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 13 Q8 15 10 20 Q13 9 21 4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>`;
-
-/** Six walkers, close together. The first one looks back. */
-const WALKERS = `<svg viewBox="0 0 330 120" aria-hidden="true" focusable="false"><path d="M0 96 Q70 54 150 74 T330 48 V120 H0Z" fill="#b8c2a4"/><path d="M0 108 Q90 84 190 94 T330 78 V120 H0Z" fill="#8d9f83"/>${[[96, 97, "#7a5a34"], [128, 95, "#3d5870"], [158, 94, "#6b4a5e"], [190, 93, "#4d6a55"], [220, 91, "#a06a3a"], [254, 88, "#1f4468"]].map(([x, y, fill], i) => `<g transform="translate(${x} ${y})"><path d="M-9 0 L-7 -14 Q-10 -32 0 -36 Q10 -32 7 -14 L9 0 L3 0 L0 -11 L-3 0Z" fill="${fill}"/><circle cx="${i === 5 ? -2 : 2}" cy="-43" r="6.5" fill="#e6c9a4"/><path d="M${i === 5 ? -10 : -6} -45 q8 -9 16 0z" fill="#22282e"/><path d="M11 -22 L15 1" stroke="#5a452c" stroke-width="2"/></g>`).join("")}</svg>`;
 
 class Page {
   constructor() {
@@ -33,7 +30,6 @@ class Page {
     CentreLine.useWindow((open, signal) => this.askWindow(open, signal));
     $("#lang").addEventListener("click", () => { settings.setLang(settings.lang === "en" ? "ko" : "en"); this.fixed(); this.draw(); });
     $("#over").addEventListener("click", () => { Object.assign(this, new Page()); board.start(); $("#sheet").focus(); });
-    $("#walkers").append(drawing(WALKERS));
     this.fixed();
     this.draw();
   }
@@ -259,7 +255,7 @@ class Page {
         held ? h("p", { class: "says" }, l(S.held), " ", l(held.words), ` (${l(ROLES[held.by])})`) : null,
         this.noticeSays ? h("p", { class: "says", role: "alert" }, l(this.noticeSays)) : null,
         h("div", { class: "row" },
-          held ? null : h("button", { type: "button", class: "button seal", data: { f: "seal" }, onclick: (event) => this.press(draft, event) }, l(S.seal)),
+          held ? null : h("button", { type: "button", class: "button seal", data: { f: "seal" }, onclick: (event) => this.press(draft, event) }, picture(SEAL, "stamp"), l(S.seal)),
           h("button", { type: "button", class: "button", data: { f: "tear" }, onclick: () => { this.noticeSays = ""; board.tear(); $("#notice").focus(); } }, l(S.tear)))));
     }
     if (pinned && !draft) {
