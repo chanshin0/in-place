@@ -4,7 +4,6 @@
 
 ## 일하기 전에
 
-- 루트 안내문(`../AGENTS.md`)과 `../POLICY.md`를 먼저 읽는다.
 - 화면을 고치기 전에 `DESIGN.md`를 읽는다. 바꾼 원칙은 거기에 함께 적는다.
 - `runtime/`과 `bridge/action-bridge.html`은 공식 배포본 그대로다. 고치지 않는다.
 
