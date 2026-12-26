@@ -1,0 +1,81 @@
+{
+  "brand": "In Place, the front desk",
+  "networks": [
+    {
+      "name": "in_place_desk",
+      "front_man": "front_colleague",
+      "hocon": "./in_place_desk.network.json",
+      "description": "Ask in your own words. I read the old tools, show you where each fact is written, and prepare papers for your seal.",
+      "tags": ["agentified-website", "human-in-the-loop", "receipts"],
+      "sample_queries": [
+        "How many leave days do I have left?",
+        "I would like next Monday off.",
+        "Who leads the forest walk tomorrow?",
+        "Find the photo of people walking in a line through snow with lights.",
+        "Is there room for two people for two nights from 4 May 2027?",
+        "A guest is upset. Can you comfort her?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "This desk calls no other site. Other sites may ask what the centre offers, ask about open dates, and leave a letter that waits for a person's seal."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "in_place_desk",
+    "front_man": "front_colleague",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": { "primary": "#234a40" },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "in_place_desk",
+        "front_man": "front_colleague",
+        "aliases": ["in_place_desk", "front_colleague"],
+        "url": "in_place_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": { "mode": "browser-local" }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "look_at_desk",
+      "read_ledger",
+      "read_schedule",
+      "read_rules",
+      "find_notice",
+      "read_guest_notebook",
+      "read_place_notes",
+      "draft_leave",
+      "draft_group_note",
+      "draft_place_note",
+      "ask_for_seal",
+      "centre_facts",
+      "check_open_dates",
+      "request_stay"
+    ]
+  }
+}
