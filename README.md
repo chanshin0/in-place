@@ -112,8 +112,12 @@ on it.
 - The seal tells a person from a script, not one person from another.
 - The word list knows this morning's errands and close variants. Outside them it says it did
   not understand.
-- The model's answers vary with the model you bring. No real model has been run against this
-  version, only a scripted stand-in. The receipts, drafts, rules and seal do not depend on it.
+- The model's answers vary with the model you bring. This version was tried with a small
+  Claude model (Haiku 5.5), through a local adapter rather than a provider's own endpoint:
+  about twenty turns in English and Korean, with requests to skip a rule, to rewrite the
+  ledger and to comfort a guest. It refused those. It is sometimes wordier than it should
+  be, and once it named a wrong count beside the right receipt. The receipts, drafts, rules
+  and seal do not depend on the model.
 - `why.html` lists the weaknesses of the idea itself.
 
 ## Work on it
