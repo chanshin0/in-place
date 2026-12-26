@@ -1,0 +1,11 @@
+{
+  "name": "in-place",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Re-place, not replace. One morning at an invented mountain centre's front desk.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"tests/*.test.mjs\" \"shared/in-place/*.test.mjs\""
+  }
+}
