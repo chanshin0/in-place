@@ -15,8 +15,8 @@ FRAMES = {"wide": dict(px=(1920, 900), across=15, middle=2.35), "tall": dict(px=
 def porch(frame):
     f, light = FRAMES[frame], LIGHTS[2]
     start(*light["world"])
-    sky(light, 0, (17.6 if frame == "wide" else 4.6, 40, 12.2))
-    o = ball((15.7 if frame == "wide" else 4.1, 36, 11.4), 1.7, mat("#ffe9a8", glow=4))
+    sky(light, 0, (17.6 if frame == "wide" else 8.5, 40, 12.2))
+    o = ball((15.7 if frame == "wide" else 8.2, 36, 11.4), 1.7, mat("#ffe9a8", glow=4))
     o.visible_shadow = o.visible_diffuse = False
     for args in ((90, .6, 7.2, "#9cc3c4", 30, 5), (80, -.6, 5.4, "#74ab98", 24, 12), (70, -1.6, 4.0, "#5a9273", 19, 21)):
         ridge(*args)

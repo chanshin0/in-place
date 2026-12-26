@@ -39,7 +39,7 @@ FILES = {
     "porch-wide": ((1920, 900), 66, 78, True), "porch-tall": ((900, 1120), 64, 0, False),
     "club-wide": ((1920, 800), 66, 78, True), "club-tall": ((900, 900), 64, 0, False),
     **{f"photo-{n}": ((1100, 688), 60, 74, False) for n in ("lanterns", "kimchi", "azalea", "bell", "moon")},
-    **{f"swatch-{n}": (s, 82, 0, False) for n, s in {"cork": (640, 640), "cloth-red": (400, 400), "cloth-green": (400, 400), "wood-dark": (1600, 90), "wood-pine": (1600, 933), "felt": (640, 640), "wood-ash": (1600, 90)}.items()},
+    **{f"swatch-{n}": (s, 82, 0, False) for n, s in {"cork": (640, 640), "cloth-red": (400, 400), "cloth-green": (400, 400), "wood-dark": (1600, 90), "wood-pine": (1600, 933), "wood-ash": (1600, 90)}.items()},
 }
 for name, (size, avif, webp, half) in FILES.items():
     im = load(name, size)
