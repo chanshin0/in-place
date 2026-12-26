@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>In Place. A front desk in the mountains, one morning</title>
+  <meta name="description" content="One front desk, one morning, five old tools and a new colleague that shows where every fact is written. Re-place, not replace.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; frame-src 'self' https: http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="theme-color" content="#e6ece3">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="agent-manifest" href="agent-manifest.json">
+  <link rel="preload" href="fonts/inplace-hand.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/app.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#memo" data-t="memo">This morning’s errands</a>
+  <header class="top">
+    <a class="brand" href="./" data-t="brand">In Place</a>
+    <nav aria-label="Pages">
+      <a href="why.html" data-t="why">Why this exists</a>
+      <button type="button" class="lang" id="lang" lang="ko">한국어</button>
+    </nav>
+  </header>
+
+  <main id="desk-view">
+    <div class="hello">
+      <h1 data-t="headline">A guest is at the door. Five errands are on the desk.</h1>
+      <p data-t="intro">You are at the front desk of a small mountain centre. Do an errand by hand, or ask the new colleague. Go out whenever you like.</p>
+    </div>
+
+    <section class="scene" id="scene" aria-label="The front desk"></section>
+
+    <div class="surface">
+      <div class="left">
+        <section class="paper memo" id="memo" aria-labelledby="memo-title" tabindex="-1"></section>
+        <section class="paper sheet" id="sheet" aria-labelledby="sheet-title" hidden></section>
+      </div>
+      <div class="right">
+        <div id="answers" class="answers"></div>
+        <section class="paper pad" id="pad" aria-labelledby="pad-title"></section>
+        <div class="visually-hidden" id="live" role="status"></div>
+        <section class="paper told" id="told" aria-labelledby="told-title"></section>
+      </div>
+    </div>
+
+    <section class="paper model" id="assistant">
+      <details id="model">
+        <summary data-t="modelTitle">Connect your own AI model (settings and API key)</summary>
+        <p data-t="modelIntro">With a key, three small agents take over the listening. They use the same tools and the same limits: they can read four tools, prepare drafts, and never press the seal.</p>
+        <p data-t="modelEnglish">The key stays in this browser. Before each message the page shows what will be sent, and to whom.</p>
+        <p id="assistant-status" role="status">Connecting…</p>
+        <div id="agent-app">
+          <div data-ns-slot="settings"></div>
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <main id="ending" class="ending" hidden></main>
+
+  <footer class="foot">
+    <p data-t="invented">Everyone and everything here is invented.</p>
+    <p>
+      <a href="why.html" data-t="why">Why this exists</a>
+      <a href="neighbours.html" data-t="neighbours">How other sites ask</a>
+      <button type="button" id="over" data-t="over">Start the morning over</button>
+    </p>
+  </footer>
+  <noscript><p class="paper noscript">This desk needs JavaScript. The <a href="why.html">page about why it exists</a> reads fine without it.</p></noscript>
+</body>
+</html>
