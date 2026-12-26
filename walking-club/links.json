@@ -1,1 +1,1 @@
-{ "version": 1, "networks": { "slow_walkers": { "in_place_desk": "../in_place_desk" } } }
+{ "version": 1, "networks": { "slow_walkers": { "in_place_desk": "https://chanshin0.github.io/in-place/in_place_desk" } } }

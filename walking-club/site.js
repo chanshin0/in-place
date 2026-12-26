@@ -44,8 +44,8 @@ export class NoteTaker {
   }
 
   /**
-   * Give the named link its full address. links.json keeps it relative, so both sites work
-   * under any folder, and the runtime calls a named partner only at a full URL. The
+   * Give the named link its full address. links.json names the published desk; this page
+   * asks the desk published beside it, so a copy in any folder talks to its own. The
    * closed peer list stays closed: this adds the one site named in links.json.
    */
   static bind(engine) {

@@ -17,6 +17,7 @@
 | `js/interpreter.js`, `js/colleague.js` | 키 없이 부탁을 알아듣고 답하는 부분 |
 | `js/app.js`, `js/sheets.js`, `js/art.js`, `js/strings.js` | 화면, 도구 다섯, 그림, 화면 글(영어·한국어) |
 | `site-actions.js`, `site.js` | 에이전트가 쓰는 동작, 공식 런타임과 화면을 잇는 부분 |
+| `walking-club/` | 두 번째 사이트(이웃). 센터에는 `bridge/`로만 닿고, 글꼴·`runtime/`·`js/words.js`·`js/dom.js`·`js/art.js`·공유 모듈을 함께 쓴다 |
 | `bridge/` | 다른 사이트에 여는 창. `js/public-facts.js`와 말 도구만 가져온다 |
 | `in_place_desk.hocon` | 에이전트 구성의 원본. `*.network.json`, `agent-mcp.json`, `.well-known/`은 여기서 만들어진다 |
 

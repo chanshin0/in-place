@@ -58,7 +58,7 @@
       {
         "network": "slow_walkers",
         "reference": "in_place_desk",
-        "url": "../in_place_desk",
+        "url": "https://chanshin0.github.io/in-place/in_place_desk",
         "label": "In Place, the front desk"
       }
     ],

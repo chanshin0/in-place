@@ -40,6 +40,9 @@ nobody measured any.
 
 It is a static site with relative paths. It works under any folder.
 
+
+Or open it now: <https://chanshin0.github.io/in-place/>.
+
 ```
 python3 -m http.server 8000
 ```
@@ -98,11 +101,15 @@ and add its origin to your `allowed_peers`. Any origin may ask, as any passer-by
 browser that separates storage by site, a letter reaches the desk only in the same browser:
 there is no server.
 
+**A real neighbour.** [The Slow Walkers](walking-club/) is a second site in this repository,
+with its own manifest, network and bridge. Its organiser asks this desk for a room and leaves
+a letter, with or without a model, and the letter waits here for a seal.
+
 ## Take the shared part
 
 [`shared/in-place/`](shared/in-place/README.md) is one dependency-free file for any agentic
 site: source receipts, human rules and a human seal, with a schema and tests. This site runs
-on it.
+on it, and so does the second site, [walking-club/](walking-club/), with its own rules and seal.
 
 ## Limits
 

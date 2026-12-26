@@ -111,13 +111,13 @@ test("other sites get the club's facts and no member's name", async () => {
   assert.deepEqual([...source.matchAll(/from "([^"]+)"/g)].map(([, path]) => path), ["../js/public.js"]);
 });
 
-test("the published files fit together, and the centre is a bound, relative peer", async () => {
+test("the published files fit together, and the centre is a named peer", async () => {
   const [config, manifest, links] = await Promise.all([read(`${NAME}.network.json`), read("agent-manifest.json"), read("links.json")]);
   const network = new AgentNetwork({ ...config, links: links.networks[NAME] }, NAME);
   assert.deepEqual(validateNetwork(network).errors, []);
   assert.equal(network.classifyTool("in_place_desk").kind, "link");
   const peer = RemoteRegistry.peerOf(network.getLink("in_place_desk"), `${HOME}/walking-club`);
-  assert.deepEqual([peer.folder, peer.name], [HOME, "in_place_desk"]);
+  assert.deepEqual([peer.folder, peer.name], ["https://chanshin0.github.io/in-place", "in_place_desk"]);
   assert.equal(manifest.linking.imports[0].url, links.networks[NAME].in_place_desk);
   assert.deepEqual(manifest.actions.agentTools, DEFINITIONS.map((one) => one.name));
   assert.equal(manifest.peer_policy.mode, "closed");
