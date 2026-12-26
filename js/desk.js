@@ -45,10 +45,10 @@ export class Desk {
       drafts: state.drafts,
       ruling: (draft) => (draft.kind === "leave" ? this.rulingFor(draft.payload.who, draft.payload.date) : null),
       writers: {
-        leave: (payload) => this.writeLeave(payload),
-        "group-note": (payload, by) => this.writeGroupNote(payload, by),
-        "place-note": (payload, by) => this.writePlaceNote(payload, by),
-        stay: (payload, by) => this.writeStay(payload, by),
+        leave: (payload) => this.#writeLeave(payload),
+        "group-note": (payload, by) => this.#writeGroupNote(payload, by),
+        "place-note": (payload, by) => this.#writePlaceNote(payload, by),
+        stay: (payload, by) => this.#writeStay(payload, by),
       },
     });
   }
@@ -99,6 +99,11 @@ export class Desk {
     this.note({ by, act: "open", tool, place });
     this.save();
     this.tell({ type: "open", by, tool, place });
+  }
+
+  /** Whether the visitor has looked at the paper slips, or already changed the ledger. */
+  paperOpened() {
+    return this.state.log.some((one) => one.by === "hand" && (one.tool === "binder" || (one.tool === "ledger" && one.act === "edit")));
   }
 
   changed(tool, place, detail) {
@@ -439,7 +444,7 @@ export class Desk {
 
   // Writers. SealDesk holds these and calls one only after a person's press.
 
-  writeLeave({ who, date, days }) {
+  #writeLeave({ who, date, days }) {
     const slip = { id: this.freshId("s", this.state.binder), who, from: date, days };
     this.state.binder.push(slip);
     this.state.ledger[this.row(who) - 2].used += days;
@@ -447,20 +452,20 @@ export class Desk {
     return slip;
   }
 
-  writeGroupNote({ date, lines }, by) {
+  #writeGroupNote({ date, lines }, by) {
     const line = { id: this.freshId("g", Object.values(this.state.guestbook).flat()), kind: "note", by, lines };
     line.text = t(lines.map((part) => say(part, "en")).join(" / "), lines.map((part) => say(part, "ko")).join(" / "));
     this.state.guestbook[date].push(line);
     return line;
   }
 
-  writePlaceNote({ text, topic }, by) {
+  #writePlaceNote({ text, topic }, by) {
     const note = { id: this.freshId("k", this.state.notes), by, topic, text };
     this.state.notes.push(note);
     return note;
   }
 
-  writeStay({ arrive, nights, people, name, reference }) {
+  #writeStay({ arrive, nights, people, name, reference }) {
     const page = (this.state.guestbook[arrive] ||= []);
     const line = {
       id: this.freshId("g", Object.values(this.state.guestbook).flat()),

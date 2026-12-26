@@ -22,9 +22,9 @@ await registerActions({ register: registry.register.bind(registry, { base: "http
 const offered = [...registry.entries.values()];
 const call = (name, args) => offered.find((one) => one.name === name).execute(args, { callerOrigin: "https://elsewhere.example" });
 
-test("the bridge loads only public facts, language helpers and the letter window", async () => {
-  const files = [...await reach(url("bridge/bridge-actions.js"))].map((href) => href.split("/in-place/").pop()).sort();
-  assert.deepEqual(files, ["bridge/bridge-actions.js", "bridge/stay-window.js", "js/public-facts.js", "js/words.js"]);
+test("the bridge loads only public facts, language helpers, the letter window and the shared module", async () => {
+  const files = [...await reach(url("bridge/bridge-actions.js"))].map((href) => href.slice(url("").href.length)).sort();
+  assert.deepEqual(files, ["bridge/bridge-actions.js", "bridge/stay-window.js", "js/public-facts.js", "js/words.js", "shared/in-place/in-place.js"]);
 });
 
 test("exactly three actions are offered to other sites", () => {

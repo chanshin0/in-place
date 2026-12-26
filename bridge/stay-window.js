@@ -3,6 +3,7 @@
 // draft, not a booking. Someone at the desk has to seal it.
 import { checkStay } from "../js/public-facts.js";
 import { dayName } from "../js/words.js";
+import { pressedByHand } from "../shared/in-place/in-place.js";
 
 /** The words of the window, in the language the visitor chose for this site. */
 const WORDS = {
@@ -125,9 +126,10 @@ export class StayWindow {
     cancel.addEventListener("click", () => {
       if (!finished) finish(words.torn, { ok: false, reason: "The traveller tore the letter up. Nothing was left at the desk." });
     });
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
-      if (finished || !event.isTrusted) return;
+    form.addEventListener("submit", (event) => event.preventDefault());
+    // The click, not the submit: a script can set off a trusted submit with requestSubmit().
+    leave.addEventListener("click", (event) => {
+      if (finished || !pressedByHand(event) || !form.reportValidity()) return;
       const waiting = StayWindow.waiting();
       if (waiting.length >= MOST_LETTERS) {
         finish(words.full, { ok: false, reason: "The desk's letter tray is full. Nothing was left." });

@@ -13,6 +13,7 @@ import { backdrop, OBJECTS, PORCH, PHOTOS, STAMP, print } from "./art.js";
 const $ = (selector) => document.querySelector(selector);
 const MOST_ANSWERS = 8;
 /** Requests that only look something up can be asked again when a tool changes. */
+const LAST_KEY = "in-place:last";
 const ASK_AGAIN = ["leave-left", "duty", "rules"];
 
 class DeskApp {
@@ -37,6 +38,7 @@ class DeskApp {
     this.drawScene();
     this.fixedWords();
     this.desk.on((event) => this.heard(event));
+    this.bringBackLast();
     this.collectLetters();
     for (const draft of this.desk.seals.list().filter((one) => one.status === "draft").slice(-4)) {
       if (!this.answers.some((answer) => answer.draft === draft.id)) this.putAnswer({ intent: "waiting", main: draft.kind === "stay" ? S.letter : S.wasWaiting, lines: [], receipts: draft.receipts, offers: [], draft: draft.id, opened: [], request: {} });
@@ -95,7 +97,7 @@ class DeskApp {
       this.drawAll();
     }
     if (event.type === "errand") this.drawMemo();
-    if (event.type === "reset") location.reload();
+    if (event.type === "reset") { sessionStorage.removeItem(LAST_KEY); location.reload(); }
   }
 
   /** When a tool changed under an answer, read it again and keep the old words, struck out. */
@@ -110,6 +112,7 @@ class DeskApp {
       Object.assign(answer, fresh, { before: this.l(before) === this.l(fresh.main) ? "" : before });
       this.announce(`${this.l(S.reread)} ${this.l(fresh.main)}`);
     }
+    this.keepLast();
     this.quiet = false;
   }
 
@@ -284,7 +287,7 @@ class DeskApp {
   // ---------------------------------------------------------------- asking
 
   async askWords(words, how) {
-    if (this.busy) return;
+    if (this.busy) { this.oneMoment(); return; }
     const said = String(words || "").trim();
     const { interpret } = await import("./interpreter.js");
     const request = interpret(said);
@@ -323,6 +326,13 @@ class DeskApp {
     this.showAnswer();
   }
 
+  /** A second request while the first is on its way: say so, and keep the words on the pad. */
+  oneMoment() {
+    const line = $("#answers .busy");
+    if (line) line.textContent = `${this.busy} ${this.l(S.oneMoment)}`;
+    this.announce(this.l(S.oneMoment));
+  }
+
   /** Bring the scene into view, so the visitor sees which tools are opened, in place. */
   async lookUp() {
     if (calm()) return;
@@ -346,6 +356,22 @@ class DeskApp {
     this.count += 1;
     this.answers.unshift({ ...answer, key: this.count });
     this.answers.length = Math.min(this.answers.length, MOST_ANSWERS);
+    this.keepLast();
+  }
+
+  /** Remember the last look-up in this tab, so a reload does not lose what changed. */
+  keepLast() {
+    const last = this.answers.find((one) => ASK_AGAIN.includes(one.intent));
+    try { if (last) sessionStorage.setItem(LAST_KEY, JSON.stringify({ request: last.request, before: last.before || "" })); } catch { /* The page works without it. */ }
+  }
+
+  bringBackLast() {
+    try {
+      const { request, before } = JSON.parse(sessionStorage.getItem(LAST_KEY) || "{}");
+      if (!ASK_AGAIN.includes(request?.intent)) return;
+      const made = colleague.work(request);
+      this.putAnswer({ ...made, before });
+    } catch { sessionStorage.removeItem?.(LAST_KEY); }
   }
 
   drawBusy() {
@@ -387,6 +413,7 @@ class DeskApp {
       draft && answer.receipts?.length ? this.receipts(answer) : "",
       answer.handTo ? h("p", { class: "hand-to" }, `${this.l(S.handTo)} `, h("b", {}, this.l(ROLES[answer.handTo]))) : "",
       this.offers(answer, draft),
+      errand?.id === "left" && !this.desk.state.done.left && !this.desk.paperOpened() ? h("p", { class: "line" }, this.l(S.paperFirst)) : "",
       errand && !this.desk.state.done[errand.id] && (!draft || draft.status === "sealed") ? h("button", { type: "button", class: "button finish", data: { f: `finish-${answer.key}` }, onclick: () => this.desk.crossOff(errand.id) }, this.l(FINISH[errand.id])) : "",
       answer.opened?.length ? h("p", { class: "small steps" }, `${this.l(S.opened)} `, answer.opened.map((stop, i) => [i ? " → " : "", h("span", { class: "step" }, h("span", { class: "step-no", "aria-hidden": "true" }, String(i + 1)), this.l(TOOLS[stop.tool].name))])) : "");
   }

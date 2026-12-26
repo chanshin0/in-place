@@ -99,8 +99,7 @@ export class Colleague {
     return {
       main: sentence(one),
       lines: [
-        ...readings.slice(1).map(sentence),
-        t(`That is ${one.given} given minus ${one.used} used. I only read what is written there.`, `준 날 ${one.given}일에서 쓴 날 ${one.used}일을 뺀 수입니다. 저는 적힌 대로 읽을 뿐입니다.`),
+        ...readings.flatMap((reading, i) => [...(i ? [sentence(reading)] : []), t(`That is ${reading.given} given minus ${reading.used} used.`, `준 날 ${reading.given}일에서 쓴 날 ${reading.used}일을 뺀 수입니다.`)]),
         t("If someone remembers it differently, they may well be right. The ledger is typed from the paper slips, and I cannot read paper. You can.", "다르게 기억하는 분이 계시면 그분이 맞을 수도 있습니다. 장부는 종이 쪽지를 보고 옮겨 적은 것인데, 저는 종이를 읽지 못합니다. 직접 펴 보실 수 있습니다."),
       ],
       receipts: readings.flatMap((reading) => reading.receipts),
@@ -127,7 +126,7 @@ export class Colleague {
     };
   }
 
-  on_leave({ date }) {
+  on_leave({ date, days = 1 }) {
     if (!date) return { main: t("Which day? Pick one here, there is no need to put it into words.", "어느 날인가요? 말로 풀지 않고 여기서 고르셔도 됩니다."), offers: [{ do: "pick-day" }] };
     const rules = this.desk.readRules(VISITOR, date);
     const posts = this.desk.postsOf(VISITOR, date);
@@ -136,6 +135,7 @@ export class Colleague {
     if (!made.ok) return { main: made.reason, offers: [{ do: "pick-day" }] };
     this.desk.readLedger(VISITOR);
     const lines = [];
+    if (days > 1) lines.push(t(`One slip here is one day, so this is only the first of the ${days}. Ask for the other days one by one.`, `여기 쪽지는 하루에 한 장입니다. 말씀하신 ${days}일 가운데 첫날만 썼습니다. 다른 날은 하루씩 말씀해 주세요.`));
     if (posts.length) {
       const names = posts.map((post) => POSTS[post]);
       lines.push(t(`The schedule has you on: ${names.map((name) => name.en).join(", ")}. Nobody else is written in. Who covers is for people to settle.`, `그날 근무표에 ${names.map((name) => name.ko).join(", ")}로 적혀 있습니다. 대신할 분은 적혀 있지 않습니다. 누가 대신할지는 사람들이 정할 일입니다.`));
@@ -308,10 +308,14 @@ export class Colleague {
     };
   }
 
-  on_centre({ date }) {
+  on_centre({ date, nights = 1, people = 1 }) {
     if (date) {
-      const stay = checkStay({ arrive: date, nights: 1, people: 1 });
+      const stay = checkStay({ arrive: date, nights, people });
       if (!stay.ok) return { main: stay.reason };
+      if (nights > 1 || people > 1) {
+        const asked = t(`${people} ${people === 1 ? "person" : "people"}, ${nights} ${nights === 1 ? "night" : "nights"} from ${dayName(date).en}`, `${dayName(date).ko}부터 ${nights}박, ${people}명`);
+        return { main: stay.open ? t(`The published calendar has room for ${asked.en}.`, `안내 달력에는 ${asked.ko} 묵으실 방이 있습니다.`) : t(`The published calendar has no room for ${asked.en}.`, `안내 달력에는 ${asked.ko} 묵으실 방이 없습니다.`), lines: [t("It holds nothing. A stay is asked for by letter, and a person here decides.", "잡아 둔 것은 아닙니다. 묵는 일은 편지로 부탁하시고, 이곳 사람이 정합니다.")] };
+      }
       const rooms = stay.nights[0].rooms;
       return { main: rooms ? t(`The published calendar shows ${rooms} rooms open on the night of ${dayName(date).en}.`, `안내 달력에는 ${dayName(date).ko} 밤에 방 ${rooms}개가 비어 있습니다.`) : t(`The published calendar shows no room on the night of ${dayName(date).en}.`, `안내 달력에는 ${dayName(date).ko} 밤에 빈방이 없습니다.`) };
     }

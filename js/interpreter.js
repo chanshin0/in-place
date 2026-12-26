@@ -156,10 +156,22 @@ const RULE = /\brules?\b|규칙/;
 const NOTE = /\b(prepare|write|make|draft|get)\b.{0,40}\b(note|notice for|sheet)\b|\bnote for\b|쪽지|안내문|전달문/;
 const PHOTO = /\b(photo|photos|picture|pictures|image|notice|post|snapshot)\b|사진|게시글|게시판|공지|장면/;
 const LEFT = /\b(how many|how much|left|remaining|remain|balance)\b.{0,60}\b(leave|days|holiday|holidays|vacation|off)\b|\b(leave|days|holiday|vacation)\b.{0,30}\b(left|remain|remaining|balance)\b|연차.{0,16}(며칠|몇 ?일|남|얼마|개수|몇 ?개)|(남은|남아).{0,10}(연차|휴가)|휴가.{0,12}(남|며칠|얼마)/;
+/** "Yeoul says she has 11 days, is that right?" */
+const CLAIM = /\b\d+ (?:leave )?days?\b.*\b(right|correct|true|sure)\b|\b(says?|thinks?|remembers?|said)\b.*\b\d+ (?:leave )?days?\b|\d+ ?일(?:이라|이래|이신|로 ?알|로 ?기억).*|\d+ ?일.{0,12}맞(?:아|나|습|는)/;
+/** "leave" as going away, not as time off. */
+const GOING = /\b(?:guests?|people|group|bus|they|he|she|we|do|does|did|will|when|to|must|please)(?: \w+){0,2} leave\b(?! (?:days?|slip|request)\b)|\bleave (?:the|a|an|it|them|him|her|at|by|for)\b/g;
+const COUNTS = { a: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, 한: 1, 두: 2, 세: 3, 네: 4, 하루: 1, 이틀: 2, 사흘: 3, 나흘: 4 };
+const NUMBER = "\\d{1,2}|one|two|three|four|five|six";
+/** How many of something the words ask for, or the fallback. */
+const howMany = (words, pattern, fallback) => {
+  const found = new RegExp(pattern).exec(words)?.slice(1).find(Boolean);
+  return found ? COUNTS[found] ?? Number(found) : fallback;
+};
+const DAYS = `\\b(${NUMBER}) (?:leave )?days?\\b|(\\d{1,2}) ?일 ?(?:간|동안)|(이틀|사흘|나흘)`;
 const OFF = /\b(day off|days off|off|leave|holiday|vacation)\b|쉬고|쉬는|쉬면|쉬려|쉬어|쉬겠|쉴|쉬게|쉬시|휴무|연차|휴가/;
 const DUTY = /\bwho\b|\bon duty\b|\bduty\b|\bschedule\b|\brota\b|누가|누구|당번|근무|담당/;
 const BINDER = /\bbinder\b|\bpaper (slips?|records?)\b|연차철|종이/;
-const CENTRE = /\b(vacan\w*|free rooms?|rooms? (free|open|left|available)|what do(es)? (you|the centre|the center|this place) (offer|do))\b|빈 ?방|방 ?있|무엇을 ?하는 ?곳|뭐 ?하는 ?곳/;
+const CENTRE = /\bis there (?:a |any |still )?rooms?\b|\brooms? for\b|\b(vacan\w*|free rooms?|rooms? (free|open|left|available)|what do(es)? (you|the centre|the center|this place) (offer|do))\b|빈 ?방|방 ?있|무엇을 ?하는 ?곳|뭐 ?하는 ?곳/;
 const HELLO = /^(hi|hello|hey|good morning|안녕|안녕하세요|좋은 아침)( there)?[.!~ ]*$/;
 const HELP = /\b(help|what can you do)\b|뭘 ?할 ?수|무엇을 ?할 ?수|도와/;
 
@@ -194,20 +206,25 @@ export function interpret(value) {
     return made("group-note", { date: day.date || addDays(TODAY, 1) }, t("a note for a group", "단체 쪽지"));
   }
   if (PHOTO.test(words)) return made("find-notice", { words: said }, t("an old photo or notice", "옛 사진이나 글"));
-  if (LEFT.test(words)) {
+  if (LEFT.test(words) || (people.length && CLAIM.test(words) && !/\boff\b|쉬/.test(words))) {
     hearPeople(people);
     return made("leave-left", { who: people }, t("leave days left", "남은 연차"));
   }
   if (RULE.test(words)) { hearDay(); return made("rules", { date: day.date || "" }, t("rules", "규칙")); }
   if (BINDER.test(words)) return made("binder", {}, t("the paper binder", "종이 연차철"));
-  if (OFF.test(words) && !/\bwho\b|누가|누구/.test(words)) {
+  if (OFF.test(words.replace(GOING, " ")) && !/\bwho\b|누가|누구/.test(words)) {
     const others = people.filter((who) => who !== "desk");
     if (others.length) { hearPeople(others); return made("leave-for-other", { who: others[0] }, t("time off", "쉬는 날")); }
     if (day.clash) return made("day-clash", { days: day.clash }, t("time off", "쉬는 날"));
     hearDay();
-    return made("leave", { date: day.date || "" }, t("time off", "쉬는 날"));
+    return made("leave", { date: day.date || "", days: howMany(words, DAYS, 1) }, t("time off", "쉬는 날"));
   }
-  if (CENTRE.test(words)) { hearDay(); return made("centre", { date: day.date || "" }, t("what the centre offers", "센터 안내")); }
+  if (CENTRE.test(words)) {
+    hearDay();
+    const nights = howMany(words, `\\b(a|${NUMBER}) nights?\\b|(\\d{1,2}|한|두|세) ?박`, 1);
+    const guests = howMany(words, `\\b(${NUMBER}) (?:people|guests?|adults|of us)\\b|(\\d{1,2}|한|두|세|네) ?(?:명|분|사람)`, 1);
+    return made("centre", { date: day.date || "", nights, people: guests }, t("what the centre offers", "센터 안내"));
+  }
   if (DUTY.test(words)) {
     const post = Object.keys(POST_WORDS).find((name) => POST_WORDS[name].test(words)) || "";
     if (day.clash) return made("day-clash", { days: day.clash }, t("the schedule", "근무표"));

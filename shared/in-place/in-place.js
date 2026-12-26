@@ -58,11 +58,33 @@ export function recheck(old, read) {
 
 // ---------------------------------------------------------------- people
 
+// Read through the browser's own getters: they throw on an object that only looks like an event.
+const eventPart = (name) => (typeof Event === "function" ? Object.getOwnPropertyDescriptor(Event.prototype, name)?.get : undefined);
+const typeOf = eventPart("type");
+const placeOf = eventPart("currentTarget");
+
+/**
+ * The default check: a real click that the browser made, while it is on a button.
+ *
+ * isTrusted alone is not enough. A plain object can claim it, and the browser also marks
+ * events as trusted that a script set off, such as a focus after focus(), a load, or a
+ * submit after requestSubmit(). A click from click() or dispatchEvent() is not trusted.
+ */
+export function pressedByHand(event) {
+  try {
+    if (typeOf.call(event) !== "click" || event.isTrusted !== true) return false;
+    const place = placeOf.call(event);
+    return place?.nodeType === 1 && place.localName === "button";
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Tells a person's own press from everything else.
  *
- * A browser marks an event it made from a real pointer or key as trusted; a script cannot
- * set that mark. witness() turns such an event into a pass that works once.
+ * witness() turns the click on a button into a pass that works once. Call it in the
+ * button's own click handler: after an await the event is no longer on the button.
  */
 export class PersonGate {
   #passes = new WeakMap();
@@ -70,15 +92,15 @@ export class PersonGate {
   #isPerson;
 
   /**
-   * :param options: isPerson(event), to replace the default event.isTrusted check, for
-   *   example with a signed-in session check.
+   * :param options: isPerson(event), to replace the default check, pressedByHand, for
+   *   example with one that also asks for a signed-in session.
    */
-  constructor({ isPerson = (event) => event?.isTrusted === true } = {}) {
+  constructor({ isPerson = pressedByHand } = {}) {
     this.#isPerson = isPerson;
   }
 
   /**
-   * :param event: The click or key event of the press itself.
+   * :param event: The click event of the press itself. A key press on a button makes one too.
    * :param role: Who is at the page, such as "Front desk".
    * :return: A one-time pass, or null when no person made the event.
    */

@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { VERSION, receipt, recheck, PersonGate, RuleBook, SealDesk } from "./in-place.js";
+import { VERSION, pressedByHand, receipt, recheck, PersonGate, RuleBook, SealDesk } from "./in-place.js";
 
 const real = new WeakSet();
 const press = () => { const event = {}; real.add(event); return event; };
@@ -40,7 +40,13 @@ test("the default gate refuses events a script can make", () => {
   const strict = new PersonGate();
   assert.equal(strict.witness(new Event("click"), "desk"), null);
   assert.equal(strict.witness(null, "desk"), null);
-  assert.equal(strict.witness({ isTrusted: "true" }, "desk"), null);
+  const button = { nodeType: 1, localName: "button" };
+  const real = new Event("click");
+  const claims = { type: "click", isTrusted: true, currentTarget: button };
+  for (const fake of [{ isTrusted: "true" }, { isTrusted: true }, claims, Object.create(real, { isTrusted: { value: true } }), new Proxy(real, { get: (_, name) => claims[name] })]) {
+    assert.equal(strict.witness(fake, "desk"), null);
+    assert.equal(pressedByHand(fake), false);
+  }
 });
 
 test("a pass works once, one press gives one pass, and a made-up pass is worthless", () => {

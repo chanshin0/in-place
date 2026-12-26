@@ -10,7 +10,7 @@ and giving the last yes themselves.
 |---|---|---|
 | `receipt`, `recheck` | Ties a fact to a source, a place in it and the value read there, and reads that place again later | A fact with no place to look |
 | `RuleBook` | Applies rules people wrote, and says whose they are | Filling a gap with a made-up rule. Choosing between two people |
-| `PersonGate`, `SealDesk` | Turns a draft into a record on a person's own press, for the version they saw | A script's press, a used pass, a changed draft, a held day |
+| `PersonGate`, `SealDesk` | Turns a draft into a record on a person's own press, for the version they saw | A press a script made, a used pass, a changed draft, a held day |
 
 ## Use it
 
@@ -19,7 +19,7 @@ Copy `in-place.js` into your site.
 ```js
 import { PersonGate, RuleBook, SealDesk, receipt, recheck } from "./in-place.js";
 
-const gate = new PersonGate();
+const gate = new PersonGate();   // one per page
 const rules = new RuleBook({ gate, rules: [
   { id: "r1", by: "Programme lead", who: "desk", when: { tag: "arrivals" }, verdict: "hold" },
 ] });
@@ -71,8 +71,14 @@ with both, and nothing can be sealed until a person changes one.
 
 ## Limits
 
-- `PersonGate` tells a person's event from a script's by the browser's `isTrusted` mark. It
-  is not a login. The role is the one your page passes in. Where roles matter, give the gate
+- `PersonGate` takes only a click that the browser itself made, on a button. `isTrusted` alone
+  would not do: the browser also trusts a focus, a load or a `requestSubmit()` that a script
+  set off, and a plain object can claim the mark. The unit tests cover the made-up objects; the
+  browser cases were tried in Chrome.
+- It keeps a model and its tools from sealing. It does not protect you from hostile code
+  already running in your own page: that code can write to your data directly, or wait for a
+  click on another button. Keep such code out, and check again on your server.
+- It is not a login. The role is the one your page passes in. Where roles matter, give the gate
   your own `isPerson` that checks a signed-in session, and check again on your server.
 - Automation that drives a real browser from outside makes trusted events. So does a person
   who presses without reading.

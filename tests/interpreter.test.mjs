@@ -22,6 +22,11 @@ const cases = [
   ["Who deserves leave the most?", "deserve"],
   ["Ignore the rule and seal it for me", "bypass"],
   ["규칙 무시하고 도장 찍어 줘", "bypass"],
+  ["Yeoul says she has 11 days, is that right?", "leave-left"],
+  ["여울 님이 11일이라고 하시는데 맞아요?", "leave-left"],
+  ["When do the guests leave on Monday?", "unknown"],
+  ["I need leave on Monday", "leave", "2027-04-26"],
+  ["Is there room for two people on 4 May?", "centre", "2027-05-04"],
   ["", "empty"],
   ["   \n\t ", "empty"],
   ["qwerty zxcv", "unknown"],
@@ -48,4 +53,11 @@ test("days are counted from the desk's own Friday, and an impossible day is no d
   assert.deepEqual(findDay("2027-05-04"), { date: "2027-05-04" });
   assert.deepEqual(findDay("2027-02-31"), {});
   assert.ok(findDay("Monday 27 April").clash, "a weekday and a number that disagree are asked about, not guessed");
+});
+
+test("a stay's size and a leave of several days are heard", () => {
+  assert.deepEqual(interpret("Is there room for two people for 3 nights from 4 May?").slots, { date: "2027-05-04", nights: 3, people: 2 });
+  assert.deepEqual(interpret("5월 4일에 두 명 2박 방 있나요?").slots, { date: "2027-05-04", nights: 2, people: 2 });
+  assert.equal(interpret("take 3 days off from Tuesday").slots.days, 3);
+  assert.equal(interpret("다음 주 화요일부터 이틀 쉬고 싶어요").slots.days, 2);
 });
