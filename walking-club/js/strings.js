@@ -76,5 +76,13 @@ export const S = {
   noKey: t("No key yet. Everything on the board works without one.", "아직 키가 없습니다. 게시판은 키 없이도 모두 됩니다."),
   hasKey: t("The note-taker is ready.", "도우미가 준비되었습니다."),
   failed: t("The note-taker could not load. The board works without it.", "도우미를 불러오지 못했습니다. 게시판은 그대로 쓰실 수 있습니다."),
+  sendTitle: t("This will leave your browser", "이것이 브라우저 밖으로 나갑니다"),
+  sendTo: t("To", "받는 곳"),
+  sendModel: t("Model", "모델"),
+  sendWords: t("Your words", "하신 말씀"),
+  sendHistory: t("Earlier messages in this chat", "앞서 나눈 말"),
+  sendMore: t("The note-taker’s instructions go too, with any lines it reads on the sheet. If it asks the centre, the centre’s instructions go to the same place.", "도우미의 지침과, 종이에서 읽은 줄도 함께 갑니다. 센터에 물으면 센터의 지침도 같은 곳으로 갑니다."),
+  sendOk: t("OK, send it", "보내기"),
+  sendNo: t("Keep it here", "보내지 않기"),
   greeting: t("I can read the sheet, ask the centre if there is room, leave them a letter and draft the notice. What do you need before seven?", "종이를 읽고, 센터에 빈방을 묻고, 편지를 두고, 알리는 글 초안을 쓸 수 있습니다. 7시 전에 무엇이 필요하세요?"),
 };

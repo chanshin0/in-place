@@ -24,7 +24,7 @@ latin = {chr(c) for c in range(0x20, 0x17F)} | set("‘’“”…–—·•�
 jamo = {chr(c) for c in range(0x3131, 0x3164)}
 
 used = set()
-for path in [*ROOT.glob("*.html"), *ROOT.glob("*.js"), *(ROOT / "js").glob("*.js"), *(ROOT / "bridge").glob("*.js")]:
+for path in [*ROOT.glob("*.html"), *ROOT.glob("*.js"), *(ROOT / "js").glob("*.js"), *(ROOT / "bridge").glob("*.js"), *(ROOT / "walking-club").glob("*.html"), *(ROOT / "walking-club").rglob("*.js")]:
     used |= set(path.read_text(encoding="utf-8"))
 used = {c for c in used if ord(c) >= 0x20}
 

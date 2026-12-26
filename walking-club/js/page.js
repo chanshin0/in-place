@@ -188,6 +188,24 @@ class Page {
   ask(day) { return this.call(day, "check_open_dates", S.asking); }
   write(day) { return this.call(day, "request_stay", S.windowOpen); }
 
+  /** Before each message: where it goes and what is in it. Never the key. */
+  askSending({ host, model, words, earlier }) {
+    return new Promise((resolve) => {
+      let agreed = false;
+      const line = (label, value) => h("p", {}, h("span", { class: "small" }, `${l(label)}: `), h("b", {}, value));
+      const dialog = h("dialog", { class: "ask", "aria-labelledby": "send-title" },
+        h("h2", { id: "send-title", tabindex: "-1", autofocus: true }, l(S.sendTitle)),
+        line(S.sendTo, host), line(S.sendModel, model || "-"), line(S.sendWords, `“${words}”`), line(S.sendHistory, String(earlier)),
+        h("p", {}, l(S.sendMore)),
+        h("div", { class: "row" },
+          h("button", { type: "button", class: "button strong", onclick: () => { agreed = true; dialog.close(); } }, l(S.sendOk)),
+          h("button", { type: "button", class: "button", onclick: () => dialog.close() }, l(S.sendNo))));
+      dialog.addEventListener("close", () => { dialog.remove(); resolve(agreed); });
+      document.body.append(dialog);
+      dialog.showModal();
+    });
+  }
+
   /** An agent's letter needs a person's click before the centre's window can open. */
   askWindow(open, signal) {
     return new Promise((resolve, reject) => {

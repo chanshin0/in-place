@@ -184,7 +184,7 @@ export const DEFINITIONS = [
     effect: "read",
     description: "What the centre offers guests, what it does not, and when rooms are ready. The same facts other sites get. Changes nothing.",
     inputSchema: schema(),
-    execute: () => inLanguage({ ok: true, ...CENTRE }),
+    execute: () => answer({ ok: true, ...CENTRE, receipts: [desk.receiptFor("public", "card")] }),
   },
   {
     name: "check_open_dates",
@@ -195,7 +195,10 @@ export const DEFINITIONS = [
       nights: { type: "integer", minimum: 1, maximum: 14, description: `Nights, up to ${MAX_NIGHTS}.` },
       people: { type: "integer", minimum: 1, maximum: 40, description: `People, up to ${MAX_PEOPLE}.` },
     }),
-    execute: (args) => inLanguage(checkStay(args)),
+    execute: (args) => {
+      const stay = checkStay(args);
+      return answer(stay.ok ? { ...stay, receipts: desk.calendarReceipts(stay) } : stay);
+    },
   },
 ];
 

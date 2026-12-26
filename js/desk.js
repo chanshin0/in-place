@@ -8,11 +8,12 @@
 import { PersonGate, RuleBook, SealDesk, receipt, recheck } from "../shared/in-place/in-place.js";
 import { t, say, josa, isDate, dayName, addDays, weekdayOf, weekdayName, daysCount } from "./words.js";
 import { TODAY, WEEK, VISITOR, STAFF, ROLES, TOOLS, POSTS, DAY_TAGS, TAG_NAMES, NOTE_TOPICS, morning } from "./world.js";
-import { checkStay } from "./public-facts.js";
+import { CENTRE, checkStay, roomsOn } from "./public-facts.js";
 import { conceptsIn } from "./interpreter.js";
 
 const COLUMNS = { A: "who", B: "role", C: "given", D: "used", E: "left" };
 const COLUMN_NAMES = {
+  B: t("work", "맡은 일"),
   C: t("days given", "준 날수"),
   D: t("days used", "쓴 날수"),
   E: t("days left", "남은 날수"),
@@ -125,6 +126,7 @@ export class Desk {
       const line = this.state.ledger[Number(number) - 2];
       if (!line) return undefined;
       if (column === "E") return line.given - line.used;
+      if (column === "B") return STAFF[line.who].role;
       return line[COLUMNS[column]];
     }
     if (source === "schedule") {
@@ -138,6 +140,11 @@ export class Desk {
       return this.state.guestbook[date]?.find((line) => line.id === id)?.text;
     }
     if (source === "notes") return this.state.notes.find((note) => note.id === place)?.text;
+    if (source === "public" && place === "card") return CENTRE.offers[0];
+    if (source === "public") {
+      const rooms = roomsOn(place);
+      return rooms === undefined ? undefined : t(rooms ? `${rooms} ${rooms === 1 ? "room" : "rooms"} open` : "no room", rooms ? `빈방 ${rooms}개` : "빈방 없음");
+    }
     return undefined;
   }
 
@@ -151,6 +158,7 @@ export class Desk {
 
   /** Words for a place, such as "Leave ledger, row 4, days left (E4)". */
   placeName(source, place) {
+    if (source === "public") return place === "card" ? t("The centre’s public card, what it offers", "누구에게나 보여 주는 안내, 해 드리는 것") : t(`Published calendar, night of ${dayName(place).en}`, `안내 달력 ${dayName(place).ko} 밤`);
     const tool = source === "notes" ? t("What people here told me", "이곳 분들이 알려 준 것") : TOOLS[source].name;
     let where = t("", "");
     if (source === "ledger") {
@@ -173,6 +181,11 @@ export class Desk {
       where = t(`from ${ROLES[note.by].en}`, `${ROLES[note.by].ko}`);
     }
     return t(`${tool.en}, ${where.en}`, `${tool.ko} ${where.ko}`);
+  }
+
+  /** One receipt for each night a stay was checked against. */
+  calendarReceipts(stay) {
+    return stay.nights.map((night) => this.receiptFor("public", night.date));
   }
 
   // ---------------------------------------------------------------- the colleague reads

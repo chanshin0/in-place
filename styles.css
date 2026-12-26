@@ -272,6 +272,8 @@ dialog { border: 0; color: var(--ink); max-width: min(620px, calc(100vw - 28px))
 dialog::backdrop { background: rgb(40 28 18 / .55); }
 dialog.paper { padding: 26px; }
 dialog.paper > * + * { margin-top: 16px; }
+.public li { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.public li mark { background: #fbe9a4; color: inherit; font-weight: 700; padding: 0 6px; }
 .sending dl div { display: grid; grid-template-columns: 8.5em 1fr; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .sending dt { color: var(--ink-soft); }
 .sending dd { margin: 0; overflow-wrap: anywhere; }

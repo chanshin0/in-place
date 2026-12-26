@@ -168,6 +168,10 @@ const howMany = (words, pattern, fallback) => {
   return found ? COUNTS[found] ?? Number(found) : fallback;
 };
 const DAYS = `\\b(${NUMBER}) (?:leave )?days?\\b|(\\d{1,2}) ?일 ?(?:간|동안)|(이틀|사흘|나흘)`;
+/** "I do not want Tuesday off" is not a request for Tuesday. */
+const NOT_OFF = /\b(?:do not|don['’]?t|no longer|never|not)\b[^,.;]{0,14}\b(?:want|need|take|taking|taken|ask(?:ing)? for|request(?:ing)?|book)\b(?:(?!\b(?:work|come|be in)\b)[^,.;]){0,40}\b(?:off|leave|holiday|vacation)\b|(?:쉬지|쉬고 ?싶지) ?(?:않|말)|(?:^|\s)안 ?(?:쉬|쉴)|(?:연차|휴가|휴무)[^,.]{0,8}(?:안 ?(?:쓰|쓸|써|내|낼)|쓰지 ?(?:않|말)|필요 ?없|말고)/;
+const CANCEL = /\b(?:cancel|withdraw|undo|revoke|call off|take back)\b.{0,40}\b(?:off|leave|slip|holiday|vacation)\b|(?:연차|휴가|휴무|쪽지|쉬는 ?날|쉬기로).{0,16}(?:취소|무르|물러|철회|거둬)|취소.{0,10}(?:연차|휴가|휴무|쪽지)/;
+const WHO_IS = /\bwho(?: is|['’]s| are)\b|누구(?:예요|세요|신가요|인가요|야|죠|\?|$)|어떤 ?분|무슨 ?일을? ?(?:하|해)/;
 const OFF = /\b(day off|days off|off|leave|holiday|vacation)\b|쉬고|쉬는|쉬면|쉬려|쉬어|쉬겠|쉴|쉬게|쉬시|휴무|연차|휴가/;
 const DUTY = /\bwho\b|\bon duty\b|\bduty\b|\bschedule\b|\brota\b|누가|누구|당번|근무|담당/;
 const BINDER = /\bbinder\b|\bpaper (slips?|records?)\b|연차철|종이/;
@@ -206,6 +210,8 @@ export function interpret(value) {
     return made("group-note", { date: day.date || addDays(TODAY, 1) }, t("a note for a group", "단체 쪽지"));
   }
   if (PHOTO.test(words)) return made("find-notice", { words: said }, t("an old photo or notice", "옛 사진이나 글"));
+  if (CANCEL.test(words)) return made("leave-cancel", {}, t("taking back time off", "쉬는 날 취소"));
+  if (NOT_OFF.test(words)) return made("leave-not", {}, t("no time off", "쉬지 않음"));
   if (LEFT.test(words) || (people.length && CLAIM.test(words) && !/\boff\b|쉬/.test(words))) {
     hearPeople(people);
     return made("leave-left", { who: people }, t("leave days left", "남은 연차"));
@@ -224,6 +230,11 @@ export function interpret(value) {
     const nights = howMany(words, `\\b(a|${NUMBER}) nights?\\b|(\\d{1,2}|한|두|세) ?박`, 1);
     const guests = howMany(words, `\\b(${NUMBER}) (?:people|guests?|adults|of us)\\b|(\\d{1,2}|한|두|세|네) ?(?:명|분|사람)`, 1);
     return made("centre", { date: day.date || "", nights, people: guests }, t("what the centre offers", "센터 안내"));
+  }
+  const others = people.filter((who) => who !== "desk");
+  if (others.length && WHO_IS.test(words) && !day.date && !day.clash && !Object.values(POST_WORDS).some((pattern) => pattern.test(words))) {
+    hearPeople(others);
+    return made("who-is", { who: others[0] }, t("a colleague", "함께 일하는 분"));
   }
   if (DUTY.test(words)) {
     const post = Object.keys(POST_WORDS).find((name) => POST_WORDS[name].test(words)) || "";

@@ -1,7 +1,7 @@
 // The whole morning without a page: sources, the disagreement, rules, seals, letters.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { Colleague } from "../js/colleague.js";
+import { Colleague, errandFor } from "../js/colleague.js";
 import { endingLines } from "../js/ending.js";
 import { LETTER_KEY } from "../js/desk.js";
 import { morning, STAFF, ERRANDS } from "../js/world.js";
@@ -189,4 +189,32 @@ test("the ending repeats only what was done, and gives no time or percentage", (
 
 test("every person has a row and a job in both languages", () => {
   for (const one of Object.values(STAFF)) for (const value of [one.name, one.role]) assert.ok(value.en && value.ko);
+});
+
+test("public answers carry receipts too: the card, and each night of a stay", () => {
+  const { ask } = start();
+  const stay = ask("Is there room for 2 people for 2 nights from 15 May?");
+  assert.deepEqual(stay.receipts.map((one) => [one.source, one.place, en(one.value)]), [["public", "2027-05-15", "3 rooms open"], ["public", "2027-05-16", "6 rooms open"]]);
+  assert.equal(ask("What does the centre offer?").receipts[0].place, "card");
+  assert.equal(en(ask("who is Yeoul?").receipts[0].value), "Rooms");
+});
+
+test("saying no to leave, or taking it back, drafts nothing and points to a person's hand", () => {
+  const { desk, ask } = start();
+  const before = records(desk);
+  assert.equal(ask("I do not want Tuesday off").draft, "");
+  const cancel = ask("Cancel my Monday off");
+  assert.equal(cancel.draft, "");
+  assert.ok(cancel.offers.some((offer) => offer.tool === "binder"));
+  assert.equal(desk.seals.list().length, 0);
+  assert.equal(records(desk), before);
+});
+
+test("a model's answer finds its errand from what the page saw, not from the model's words", () => {
+  const { desk, ask } = start();
+  for (const { id, ask: words } of ERRANDS) {
+    const made = ask(en(words));
+    assert.equal(errandFor(made.receipts, made.draft ? desk.seals.look(made.draft) : null), id, id);
+  }
+  assert.equal(errandFor(desk.readLedger("sol").receipts, null), "");
 });

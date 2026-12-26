@@ -19,7 +19,13 @@ export class NoteTaker {
       });
       NoteTaker.listen(engine);
       const run = engine.runTurn.bind(engine);
-      engine.runTurn = (words, options) => { NoteTaker.bind(engine); return run(words, options); };
+      engine.runTurn = async (words, options) => {
+        NoteTaker.bind(engine);
+        const host = new URL(engine.top.llm.baseUrl, document.baseURI).host;
+        const model = engine.modelOverride || engine.callerModel() || "";
+        if (!await page.askSending({ host, model, words, earlier: engine.history?.length || 0 })) throw new Error(say(S.sendNo, settings.lang));
+        return run(words, options);
+      };
       // The runtime put its own prompt in the chat. Use the page's, which speaks both languages.
       CentreLine.useWindow((open, signal) => page.askWindow(open, signal));
       const ready = Boolean(engine.mockLLM || engine.publisherFundedLLM || (engine.byokKey && engine.byokKey !== "demo"));

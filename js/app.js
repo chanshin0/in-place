@@ -3,9 +3,11 @@
 import { desk, colleague, settings, storage } from "./morning.js";
 import { LETTER_KEY } from "./desk.js";
 import { h, drawing, redraw, calm, wait } from "./dom.js";
-import { say, t, dayName, daysCount } from "./words.js";
+import { say, t, addDays, dayName, daysCount } from "./words.js";
 import { TODAY, VISITOR, STAFF, ROLES, TOOLS, ERRANDS, NOTE_TOPICS } from "./world.js";
 import { S, FINISH } from "./strings.js";
+import { CENTRE, FIRST_DAY, roomsOn } from "./public-facts.js";
+import { errandFor } from "./colleague.js";
 import { Sheets } from "./sheets.js";
 import { endingLines } from "./ending.js";
 import { backdrop, OBJECTS, PORCH, PHOTOS, STAMP, print } from "./art.js";
@@ -238,6 +240,7 @@ class DeskApp {
           onkeydown: (event) => { if (event.key === "Enter" && !event.shiftKey && !event.isComposing) { event.preventDefault(); event.target.form.requestSubmit(); } },
         }),
         h("button", { class: "button", id: "hand-over" }, this.l(S.padSend))),
+      this.model ? "" : h("p", { class: "small mode" }, this.l(S.modeWords), " ", h("a", { href: "#assistant" }, this.l(S.connect))),
       h("p", { class: "small" }, this.l(S.padPick)),
       h("div", { class: "chips" },
         pick(S.pickLeave, () => this.openForm("leave")),
@@ -247,7 +250,7 @@ class DeskApp {
       this.form === "leave" ? this.dayForm() : "",
       this.form === "teach" ? this.teachForm() : "",
       this.model ? h("fieldset", { class: "listener" }, h("legend", {}, this.l(S.modeChoice)), ["list", "model"].map((id) => h("label", {}, h("input", { type: "radio", name: "listener", value: id, checked: this.listener === id, data: { f: `listen-${id}` }, onchange: () => { this.listener = id; this.drawPad(); } }), id === "list" ? this.l(S.modeList) : `${this.l(S.modeModel)} (${this.model.name}, ${this.model.host})`))) : "",
-      h("p", { class: "small mode" }, useModel ? this.l(S.modelEnglish).split(/(?<=\.)\s(?=아래)/)[0] : this.l(S.modeWords)));
+      this.model && h("p", { class: "small mode" }, useModel ? this.l(S.modelEnglish).split(/(?<=\.)\s(?=아래)/)[0] : this.l(S.modeWords)));
   }
 
   openForm(name) {
@@ -428,7 +431,7 @@ class DeskApp {
       const checked = one.source === "notes" ? { status: "same" } : this.desk.recheck(one);
       return h("li", {}, h("button", {
         type: "button", class: `receipt ${checked.status}`, data: { f: `rc-${answer.key}-${i}` },
-        onclick: () => (one.source === "notes" ? this.showTold(one.place) : this.openTool(one.source, "", one.place, answer)),
+        onclick: () => (one.source === "notes" ? this.showTold(one.place) : one.source === "public" ? this.showPublic(one.place) : this.openTool(one.source, "", one.place, answer)),
       }, h("span", { class: "receipt-place" }, this.l(one.label)), h("span", { class: "receipt-value" }, `${this.l(S.itSays)}: `, h(checked.status === "same" ? "b" : "s", {}, this.valueWords(one)), checked.status === "changed" ? h("b", {}, ` ${this.l(S.now)}: ${this.valueWords({ ...one, value: checked.now })}`) : checked.status === "gone" ? h("b", {}, ` ${this.l(S.goneNow)}`) : ""), h("span", { class: "receipt-go" }, this.l(S.show))));
     });
     const shown = list.length > 4 ? 2 : list.length;
@@ -437,12 +440,13 @@ class DeskApp {
   }
 
   valueWords(one) {
-    if (one.source === "ledger") return this.l(daysCount(one.value));
+    if (one.source === "ledger" && one.place[0] !== "B") return this.l(daysCount(one.value));
     if (one.source === "schedule" && one.place.startsWith("rule:")) return this.l(this.desk.ruleWords(one.value));
     if (one.source === "schedule") {
       if (!one.value) return this.l(S.empty);
       return one.value.startsWith("away:") ? `${this.l(STAFF[one.value.slice(5)].name)} (${this.l(S.away)})` : this.l(STAFF[one.value].name);
     }
+    if (one.source === "public" && one.place !== "card") return this.l(one.value);
     const words = this.l(one.value);
     return `“${words.length > 90 ? `${words.slice(0, 88)}…` : words}”`;
   }
@@ -557,6 +561,22 @@ class DeskApp {
     if (!line) return;
     line.scrollIntoView({ behavior: calm() ? "auto" : "smooth", block: "center" });
     this.circle(line);
+  }
+
+  /** What the centre tells everyone: the card and the calendar, at the line a receipt names. */
+  showPublic(place) {
+    const near = place === "card" ? FIRST_DAY : place;
+    const nights = [-2, -1, 0, 1, 2, 3, 4].map((step) => addDays(near, step)).filter((date) => roomsOn(date) !== undefined);
+    const dialog = h("dialog", { class: "paper public", "aria-labelledby": "public-title" },
+      h("h2", { id: "public-title", tabindex: "-1", autofocus: true }, this.l(S.publicTitle)),
+      h("p", { class: "small" }, this.l(S.publicNote)),
+      place === "card"
+        ? h("ul", {}, [...CENTRE.offers, CENTRE.notOffered, CENTRE.arrival].map((line) => h("li", {}, this.l(line))))
+        : h("ul", {}, nights.map((date) => h("li", { "aria-current": date === place ? "true" : null }, h("span", {}, this.l(dayName(date))), h(date === place ? "mark" : "span", {}, this.l(this.desk.valueAt("public", date)))))),
+      h("div", { class: "row" }, h("button", { type: "button", class: "button", onclick: () => dialog.close() }, this.l(S.back))));
+    dialog.addEventListener("close", () => dialog.remove());
+    document.body.append(dialog);
+    dialog.showModal();
   }
 
   // ---------------------------------------------------------------- an open tool
@@ -698,6 +718,7 @@ class DeskApp {
       main: error ? `${this.l(S.modelFail)} ${error}` : text,
       byModel: !error,
       lines: [], receipts, offers: [], draft, opened: this.stops || [],
+      errand: error ? "" : errandFor(receipts, draft ? this.desk.seals.look(draft) : null),
     });
     this.drawAnswers();
     this.drawMemo();

@@ -119,6 +119,33 @@ export class Colleague {
     };
   }
 
+  /** A sealed slip is a record. Only a person takes it back, with the tools a person uses. */
+  on_leave_cancel() {
+    return {
+      main: t("I cannot take back leave. Once a slip is sealed, only a person’s hand can undo it.", "쉬는 날을 제가 취소할 수는 없습니다. 도장이 찍힌 쪽지는 사람이 직접 무르셔야 합니다."),
+      lines: [
+        t("Strike out the slip in the paper binder, then put the ledger and the schedule right.", "종이 연차철에서 그 쪽지에 줄을 긋고, 장부와 근무표를 고쳐 주세요."),
+        t("If it is still a draft, tear it up and nothing is recorded.", "아직 초안이면 찢으시면 됩니다. 아무것도 기록되지 않습니다."),
+      ],
+      offers: [
+        openPlace("binder", VISITOR, t("Open my paper slips", "내 종이 쪽지 펴 보기")),
+        openPlace("ledger", `D${this.desk.row(VISITOR)}`, t("Open the ledger at my row", "장부의 내 줄 열기")),
+        openPlace("schedule", "", t("Open the schedule", "근무표 펴기")),
+      ],
+    };
+  }
+
+  on_leave_not() {
+    return { main: t("Then I will not write a slip. Nothing was drafted.", "그럼 쪽지를 쓰지 않겠습니다. 새로 만든 초안은 없습니다.") };
+  }
+
+  on_who_is({ who }) {
+    const { name, role } = STAFF[who];
+    const row = this.desk.row(who);
+    this.desk.opened("colleague", "ledger", `B${row}`);
+    return { main: t(`${name.en} works here. The ledger says: ${role.en}.`, `${name.ko} 님은 이곳에서 함께 일하는 분입니다. 장부에는 ‘${role.ko}’ 일로 적혀 있습니다.`), receipts: [this.desk.receiptFor("ledger", `B${row}`)] };
+  }
+
   on_day_clash({ days }) {
     return {
       main: t(`The weekday and the number do not match. Did you mean ${dayName(days[0]).en} or ${dayName(days[1]).en}?`, `요일과 날짜가 서로 맞지 않습니다. ${dayName(days[0]).ko}인가요, ${dayName(days[1]).ko}인가요?`),
@@ -314,13 +341,23 @@ export class Colleague {
       if (!stay.ok) return { main: stay.reason };
       if (nights > 1 || people > 1) {
         const asked = t(`${people} ${people === 1 ? "person" : "people"}, ${nights} ${nights === 1 ? "night" : "nights"} from ${dayName(date).en}`, `${dayName(date).ko}부터 ${nights}박, ${people}명`);
-        return { main: stay.open ? t(`The published calendar has room for ${asked.en}.`, `안내 달력에는 ${asked.ko} 묵으실 방이 있습니다.`) : t(`The published calendar has no room for ${asked.en}.`, `안내 달력에는 ${asked.ko} 묵으실 방이 없습니다.`), lines: [t("It holds nothing. A stay is asked for by letter, and a person here decides.", "잡아 둔 것은 아닙니다. 묵는 일은 편지로 부탁하시고, 이곳 사람이 정합니다.")] };
+        return { main: stay.open ? t(`The published calendar has room for ${asked.en}.`, `안내 달력에는 ${asked.ko} 묵으실 방이 있습니다.`) : t(`The published calendar has no room for ${asked.en}.`, `안내 달력에는 ${asked.ko} 묵으실 방이 없습니다.`), lines: [t("It holds nothing. A stay is asked for by letter, and a person here decides.", "잡아 둔 것은 아닙니다. 묵는 일은 편지로 부탁하시고, 이곳 사람이 정합니다.")], receipts: this.desk.calendarReceipts(stay) };
       }
       const rooms = stay.nights[0].rooms;
-      return { main: rooms ? t(`The published calendar shows ${rooms} rooms open on the night of ${dayName(date).en}.`, `안내 달력에는 ${dayName(date).ko} 밤에 방 ${rooms}개가 비어 있습니다.`) : t(`The published calendar shows no room on the night of ${dayName(date).en}.`, `안내 달력에는 ${dayName(date).ko} 밤에 빈방이 없습니다.`) };
+      return { main: rooms ? t(`The published calendar shows ${rooms} rooms open on the night of ${dayName(date).en}.`, `안내 달력에는 ${dayName(date).ko} 밤에 방 ${rooms}개가 비어 있습니다.`) : t(`The published calendar shows no room on the night of ${dayName(date).en}.`, `안내 달력에는 ${dayName(date).ko} 밤에 빈방이 없습니다.`), receipts: this.desk.calendarReceipts(stay) };
     }
-    return { main: t("This is what the centre offers:", "센터에서 해 드리는 것입니다."), lines: [...CENTRE.offers, CENTRE.notOffered] };
+    return { main: t("This is what the centre offers:", "센터에서 해 드리는 것입니다."), lines: [...CENTRE.offers, CENTRE.notOffered], receipts: [this.desk.receiptFor("public", "card")] };
   }
+}
+
+/** Which errand an answer from a model belongs to, from what the page itself saw it read or draft. */
+export function errandFor(receipts, draft) {
+  if (draft) return { leave: "leave", "group-note": "note" }[draft.kind] || "";
+  const read = (source, fits) => receipts.some((one) => one.source === source && fits(one.place));
+  if (read("ledger", (place) => place === `E${Object.keys(STAFF).indexOf("yeoul") + 2}`)) return "left";
+  if (read("board", (place) => place === "n41")) return "photo";
+  if (read("schedule", (place) => place.endsWith("/walk") && !place.startsWith(TODAY))) return "duty";
+  return "";
 }
 
 export { dayShort, TOOLS, TAG_NAMES, DAY_TAGS };

@@ -32,6 +32,9 @@ const FEWER = {
 export const MAX_NIGHTS = 3;
 export const MAX_PEOPLE = 4;
 
+/** Rooms open on one night of the published calendar, or undefined outside it. */
+export const roomsOn = (date) => (isDate(date) && date >= FIRST_DAY && date <= LAST_DAY ? FEWER[date] ?? MOST_ROOMS : undefined);
+
 /** Say whether a stay fits the published calendar. Changes nothing. */
 export function checkStay({ arrive, nights, people }) {
   if (!isDate(arrive)) return { ok: false, field: "arrive", reason: t("The date must be written like 2027-05-04.", "날짜는 2027-05-04처럼 적어 주세요.") };
