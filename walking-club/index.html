@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Slow Walkers. The club-room board</title>
+  <meta name="description" content="The noticeboard of an invented walking club. Its agent asks a second website, the centre's desk, for a room. The paper sheet stays the truth, and only the organiser pins a notice.">
+  <meta name="theme-color" content="#e9e2d3">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/page.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#sheet" data-t="skip">Skip to the sheet</a>
+  <header class="top">
+    <span class="brand" data-t="brand">The Slow Walkers</span>
+    <nav aria-label="Pages">
+      <a href="../" data-t="toCentre">The centre’s own site</a>
+      <button type="button" id="lang" lang="ko">한국어</button>
+    </nav>
+  </header>
+
+  <main>
+    <div class="hello">
+      <div id="walkers"></div>
+      <h1 data-t="headline">The walkers meet at seven. Is there a room for them?</h1>
+      <p data-t="intro">You are Dami, who organises the trip. Ask the centre, write to it, and tell the members. The paper sheet decides who is coming.</p>
+    </div>
+
+    <div class="board">
+      <section class="pinned sheet" id="sheet" aria-labelledby="sheet-title" tabindex="-1"></section>
+      <div class="side">
+        <section class="pinned centre" id="centre" aria-labelledby="centre-title"></section>
+        <section class="pinned notice" id="notice" aria-labelledby="notice-title" tabindex="-1"></section>
+      </div>
+      <section class="pinned rules" id="rules" aria-labelledby="rules-title"></section>
+    </div>
+    <div class="visually-hidden" id="live" role="status"></div>
+
+    <section class="taker" id="assistant" aria-labelledby="taker-title">
+      <h2 id="taker-title" data-t="takerTitle">Or ask in your own words</h2>
+      <p data-t="takerIntro">With your own AI key, a note-taker reads the sheet, asks the centre’s assistant for you and drafts the notice. It cannot sign anybody up or pin anything.</p>
+      <p id="assistant-status" role="status">…</p>
+      <details id="model">
+        <summary data-t="modelTitle">Open the note-taker (AI settings and chat)</summary>
+        <p class="small" data-t="modelNote">Each message goes to the AI provider you choose, with the sheet’s first names and the instructions. When it asks the centre, the centre’s instructions run here too, on your key. The centre gets a day and a number of people, never a name.</p>
+        <div id="agent-app">
+          <div data-ns-slot="settings"></div>
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p data-t="invented">This club, its members and the centre are invented. Nothing is really booked, and everything stays in this browser.</p>
+    <p><button type="button" id="over" data-t="over">Start over</button></p>
+  </footer>
+  <noscript><p class="foot">This board needs JavaScript.</p></noscript>
+</body>
+</html>

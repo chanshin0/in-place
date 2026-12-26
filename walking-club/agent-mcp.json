@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "slow_walkers",
+  "front_man": "note_taker",
+  "available": false,
+  "reason": "This is a static bundle; a public MCP facade requires an application host."
+}

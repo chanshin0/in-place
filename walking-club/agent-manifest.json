@@ -1,0 +1,88 @@
+{
+  "brand": "The Slow Walkers",
+  "networks": [
+    {
+      "name": "slow_walkers",
+      "front_man": "note_taker",
+      "hocon": "./slow_walkers.network.json",
+      "description": "The note-taker of an invented walking club. It reads the paper sign-up sheet, asks the mountain centre's own desk about rooms, and drafts the notice that the organiser seals.",
+      "tags": [
+        "agentified-website",
+        "agent-to-agent",
+        "human-in-the-loop"
+      ],
+      "sample_queries": [
+        "Who is counted for Saturday 8 May, and why not Bom?",
+        "Ask the centre if there is room on 15 May for everyone on the sheet.",
+        "Leave the centre a letter for 15 May.",
+        "Draft the notice to members for 15 May.",
+        "Just sign Bom up for me."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "This club calls one other site: In Place, the centre's front desk, bound in links.json as in_place_desk. The two are published on one origin. If they are hosted apart, put the desk's full network URL in links.json and its origin in allowed_peers. Requests carry a date, nights and a number of people, never a name."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "slow_walkers",
+    "front_man": "note_taker",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#1f4468"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "slow_walkers",
+        "front_man": "note_taker",
+        "aliases": [
+          "slow_walkers",
+          "note_taker"
+        ],
+        "url": "slow_walkers"
+      }
+    ],
+    "imports": [
+      {
+        "network": "slow_walkers",
+        "reference": "in_place_desk",
+        "url": "../in_place_desk",
+        "label": "In Place, the front desk"
+      }
+    ],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "read_sign_up_sheet",
+      "read_centre_replies",
+      "draft_notice",
+      "club_facts"
+    ]
+  }
+}

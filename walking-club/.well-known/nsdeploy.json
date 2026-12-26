@@ -1,0 +1,25 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "slow_walkers",
+      "front_man": "note_taker",
+      "aliases": [
+        "slow_walkers",
+        "note_taker"
+      ],
+      "url": "slow_walkers"
+    }
+  ],
+  "imports": [
+    {
+      "network": "slow_walkers",
+      "reference": "in_place_desk",
+      "url": "../in_place_desk",
+      "label": "In Place, the front desk"
+    }
+  ],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

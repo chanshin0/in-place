@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "slow_walkers"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}
