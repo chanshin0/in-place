@@ -144,6 +144,6 @@ node SKILL_DIR/scripts/build_network.mjs in_place_desk.hocon --manifest agent-ma
 
 ## Made with
 
-Built with [Claude Code](https://claude.com/claude-code). It wrote the code, the drawings and
+Built with [Claude Code](https://claude.com/claude-code). It wrote the code, the picture scenes in `art/` and
 the text from the author's idea and direction. MIT licence. The runtime and the fonts have
 their own, in [NOTICE.md](NOTICE.md).

@@ -16,6 +16,7 @@
 | `js/desk.js` | 접수대: 읽기, 초안, 도장, 손으로 고치기 |
 | `js/interpreter.js`, `js/colleague.js` | 키 없이 부탁을 알아듣고 답하는 부분 |
 | `js/app.js`, `js/sheets.js`, `js/art.js`, `js/strings.js` | 화면, 도구 다섯, 그림, 화면 글(영어·한국어) |
+| `art/`, `pictures/` | 그림의 원본(Blender 장면 코드, 쓰는 법은 `art/README.md`)과 뽑은 그림. `pictures/`와 `js/room-map.js`는 `art/pack.py`가 만들고 손으로 고치지 않는다 |
 | `site-actions.js`, `site.js` | 에이전트가 쓰는 동작, 공식 런타임과 화면을 잇는 부분 |
 | `walking-club/` | 두 번째 사이트(이웃). 센터에는 `bridge/`로만 닿고, 글꼴·`runtime/`·`js/words.js`·`js/dom.js`·`js/art.js`·공유 모듈을 함께 쓴다 |
 | `bridge/` | 다른 사이트에 여는 창. `js/public-facts.js`와 말 도구만 가져온다 |

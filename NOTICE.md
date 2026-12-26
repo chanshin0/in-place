@@ -11,4 +11,5 @@ In Place is under the MIT licence (`LICENSE`), except for these parts.
 The font files stay under the Open Font License. They were renamed because the originals
 reserve their names. `tools/build-fonts.py` makes them.
 
-All drawings were made for this site as SVG, in `js/art.js`.
+All pictures in `pictures/` were made for this site: scenes written in Python (`art/`), rendered with
+Blender, with no outside models, textures or photographs. The seal's print is SVG, in `js/art.js`.
