@@ -84,7 +84,7 @@ label { display: grid; gap: 5px; }
 .title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; margin: 0; }
 .motto { font-size: 1rem; color: var(--ink-soft); }
 .top nav { display: flex; align-items: center; gap: 6px 20px; }
-.top nav a { padding: 10px 0; }
+.top nav a { padding: 10px 0; white-space: nowrap; }
 .lang { min-height: 44px; padding: 4px 14px; border: 1px solid var(--ink-soft); border-radius: 5px; background: none; }
 .lang:hover { background: var(--paper); }
 .hello { background: linear-gradient(var(--wall), #dde5dc); padding: 0 clamp(16px, 3.4vw, 52px) 16px; }
@@ -349,6 +349,7 @@ html[lang="en"] [data-lang="ko"], html[lang="ko"] [data-lang="en"] { display: no
   html { font-size: 17px; }
   .top nav { gap: 4px 14px; }
   .hello { padding-bottom: 14px; }
+  .top .motto { display: none; }
   .surface { margin-top: 14px; }
   .picture { aspect-ratio: 390 / 510; }
   .picture .wide { display: none; }
