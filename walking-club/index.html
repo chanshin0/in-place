@@ -7,6 +7,7 @@
   <meta name="description" content="The noticeboard of an invented walking club. Its agent asks a second website, the centre's desk, for a room. The paper sheet stays the truth, and only the organiser pins a notice.">
   <meta name="theme-color" content="#f3ead6">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <script src="../js/lang.js"></script>
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="js/page.js"></script>
   <script type="module" src="site.js"></script>
@@ -23,10 +24,15 @@
 
   <main>
     <div class="room">
-      <picture>
-        <source type="image/avif" media="(max-width: 640px)" srcset="../pictures/club-tall.avif" width="900" height="900">
-        <source type="image/avif" srcset="../pictures/club-wide-1280.avif 1280w, ../pictures/club-wide.avif 1920w" sizes="100vw">
-        <img src="../pictures/club-wide.webp" width="1920" height="800" alt="" fetchpriority="high">
+      <picture data-lang="en">
+        <source type="image/avif" media="(max-width: 640px)" srcset="../pictures/club-tall-en.avif" width="1125" height="1125">
+        <source type="image/avif" srcset="../pictures/club-wide-en-1280.avif 1280w, ../pictures/club-wide-en.avif 2400w" sizes="100vw">
+        <img src="../pictures/club-wide-en.webp" width="2400" height="1000" alt="" loading="lazy" fetchpriority="high">
+      </picture>
+      <picture data-lang="ko">
+        <source type="image/avif" media="(max-width: 640px)" srcset="../pictures/club-tall-ko.avif" width="1125" height="1125">
+        <source type="image/avif" srcset="../pictures/club-wide-ko-1280.avif 1280w, ../pictures/club-wide-ko.avif 2400w" sizes="100vw">
+        <img src="../pictures/club-wide-ko.webp" width="2400" height="1000" alt="" loading="lazy" fetchpriority="high">
       </picture>
       <div class="hello">
         <h1 data-t="headline">The walkers meet at seven. Is there a room for them?</h1>
