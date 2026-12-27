@@ -1,5 +1,5 @@
 """The smaller pictures, from the same bench: the seal, the four things in place, the letter tray.
-  blender -b --factory-startup -P art/small.py -- art/out [only=seal|still|letter]
+  blender -b --factory-startup -P art/small.py -- art/out [only=seal|still|letter] [lang=en|ko]
 """
 import sys
 from pathlib import Path
@@ -39,7 +39,7 @@ def still():
         binder()
     with Group("pad", (.55, -1.35, 0), -.16, size=1.0):
         pad()
-    pencil((.12, -.9, .13), .55)
+    pencil((-.02, -1.02, .13), .06)
     with Group("seal", (1.75, -.2, 0), size=1.15):
         seal()
     with Group("tin", (2.4, -.85, 0)):
@@ -50,7 +50,7 @@ def still():
         with Group("cup", (x, y, 0), size=1.25):
             cup(c)
     camera((.9, -11, 5.4), (.9, 0, .62), 72)
-    shoot("still", 1500, 760, 160)
+    shoot(f"still-{LANG}", 1500, 760, 160)
 
 
 def envelope(k=1.0, ink="#2f5b4e"):

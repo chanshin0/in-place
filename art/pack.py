@@ -32,14 +32,15 @@ def load(name, size, mode="RGB"):
     return im if im.size == size else im.resize(size, Image.LANCZOS)
 
 
+LANGS = ("en", "ko")
 # name: size, AVIF quality, WebP quality, and whether a half-size copy goes with it
 FILES = {
-    **{f"room-wide-{n}": ((1920, 816), 70, 78, True) for n in range(3)},
-    **{f"room-tall-{n}": ((900, 1400), 70, 0, False) for n in range(3)},
-    "porch-wide": ((1920, 900), 66, 78, True), "porch-tall": ((900, 1120), 64, 0, False),
-    "club-wide": ((1920, 800), 66, 78, True), "club-tall": ((900, 900), 64, 0, False),
+    **{f"room-wide-{lang}-{n}": ((2400, 1100), 68, 78 * (n == 0), True) for n in range(3) for lang in LANGS},
+    **{f"room-tall-{lang}-{n}": ((1125, 1720), 68, 0, False) for n in range(3) for lang in LANGS},
+    **{f"porch-wide-{lang}": ((2400, 1100), 64, 78, True) for lang in LANGS}, **{f"porch-tall-{lang}": ((1125, 1400), 64, 0, False) for lang in LANGS},
+    **{f"club-wide-{lang}": ((2400, 1000), 64, 78, True) for lang in LANGS}, **{f"club-tall-{lang}": ((1125, 1125), 64, 0, False) for lang in LANGS},
     **{f"photo-{n}": ((1100, 688), 60, 74, False) for n in ("lanterns", "kimchi", "azalea", "bell", "moon")},
-    **{f"swatch-{n}": (s, 82, 0, False) for n, s in {"cork": (640, 640), "cloth-red": (400, 400), "cloth-green": (400, 400), "wood-dark": (1600, 90), "wood-pine": (1600, 933), "wood-ash": (1600, 90)}.items()},
+    **{f"swatch-{n}": (s, 82, 0, False) for n, s in {"cork": (640, 640), "cloth-red": (400, 400), "cloth-green": (400, 400), "wood-dark": (1600, 90), "wood-ash": (1600, 90)}.items()},
 }
 for name, (size, avif, webp, half) in FILES.items():
     im = load(name, size)
@@ -47,11 +48,21 @@ for name, (size, avif, webp, half) in FILES.items():
         save(im, name, avif, webp)
         if half:
             save(im.resize((1280, round(size[1] * 1280 / size[0])), Image.LANCZOS), f"{name}-1280", avif)
+# The desk tops go on under a whole page: quieter than in the room, and laid end to end without a joint.
+for name, color in {"wood-pine": (216, 184, 150), "ash": (222, 200, 166)}.items():
+    im = load(f"swatch-{name}", (1600, 1200))
+    if im:
+        mean = im.resize((1, 1), Image.BOX).getpixel((0, 0))
+        im = Image.merge("RGB", [band.point(lambda v, m=m, c=c: round(c + (v - m) * .55)) for band, m, c in zip(im.split(), mean, color)])
+        fold = Image.linear_gradient("L").resize((1600, 240))
+        top = Image.composite(im.crop((0, 0, 1600, 240)), im.crop((0, 960, 1600, 1200)), fold)
+        im.paste(top, (0, 0))
+        save(im.crop((0, 0, 1600, 960)), f"swatch-{name}", 74)
 im = load("seal", (520, 760), "RGBA")
 if im:  # only the seal itself, without the air round it
     im = im.crop(im.getchannel("A").point(lambda a: 255 * (a > 24)).getbbox())
     save(im.resize((96, round(im.height * 96 / im.width)), Image.LANCZOS), "seal", 80, 86)
-for name, size in {"still": (1500, 760), "letter": (1500, 760)}.items():
+for name, size in {"still-en": (1500, 760), "still-ko": (1500, 760), "letter": (1500, 760)}.items():
     im = load(name, size, "RGBA")
     if im:
         save(im, name, 66, 80)

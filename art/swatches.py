@@ -13,8 +13,8 @@ PIECES = {
     "cloth-red": (1.6, 1.6, 400, 400, lambda: mat("#7c3a33", .95, grain=.8, scale=120, sheen=.3)),
     "cloth-green": (1.6, 1.6, 400, 400, lambda: mat("#2f5b4e", .95, grain=.7, scale=110, sheen=.3)),
     "wood-dark": (9, .5, 1600, 90, dark_wood),
-    "wood-pine": (12, 7, 1600, 933, pine_wood),
-    "felt": (3, 3, 640, 640, lambda: mat("#4a6b88", .98, grain=.8, scale=70, sheen=.6)),
+    "wood-pine": (12, 9, 1600, 1200, pine_wood),
+    "ash": (12, 9, 1600, 1200, lambda: wood("#dcc39a", "#b99868")),
     "wood-ash": (9, .5, 1600, 90, lambda: wood("#dcc39a", "#b99868")),
 }
 for name, (w, h, px, py, make) in PIECES.items():
@@ -22,9 +22,8 @@ for name, (w, h, px, py, make) in PIECES.items():
         continue
     start((1, .97, .92), .55)
     m = make()
-    if name == "wood-pine":
-        for i in range(8):
-            box((random.uniform(-1, 1), -3.6 + i * 1.02, -.1), (30, 1.012, .2), m, .015)
+    if h > 5:  # one slab; art/pack.py folds the top into the bottom, so that it can be laid end to end
+        box((0, 0, -.1), (30, 20, .2), m, .001)
     else:
         box((0, 0, -.1), (w * 2, h * 2, .2), m, .001)
     sun((-.5, .5, .8), 2.3, (1, .94, .84), .05)

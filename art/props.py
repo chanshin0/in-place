@@ -5,7 +5,9 @@ Each stands with its foot at the origin and faces -y, toward the viewer.
 import math
 import random
 
-from kit import ball, box, cut, cyl, knit, lathe, mat, mesh, printed, sheet, tube, wood
+import bpy
+
+from kit import Group, ball, box, cyl, knit, lathe, limbs, lin, mat, mesh, printed, sheet, tube, wood
 
 UP = math.pi / 2
 PINE = ("#c69259", "#94602f")
@@ -28,11 +30,11 @@ def pin(x, z, y=-.06, color="#c9a24a"):
 # ---------------------------------------------------------------- the five tools
 def schedule(w=2.7):
     """The week on one large sheet, hanging from a wooden strip."""
-    k = w * 1000 / 1400
+    k = w * 1130 / 1500
     sheet(w, k, printed("schedule.png"), .07, .012, 2, (0, -.05, k / 2), (UP, 0, 0))
-    box((0, -.06, k + .02), (w + .16, .07, .13), dark_wood(), .03)
-    tube([(-w * .3, -.04, k + .08), (0, 0, k + .36), (w * .3, -.04, k + .08)], .012, mat("#d8c9a4", .9), True)
-    pin(0, k + .37, -.03)
+    box((0, -.08, k + .02), (w + .16, .14, .13), dark_wood(), .03)
+    tube([(-w * .3, -.04, k + .08), (0, 0, k + .22), (w * .3, -.04, k + .08)], .012, mat("#d8c9a4", .9), True)
+    pin(0, k + .23, -.03)
 
 
 def board(w=3.1, h=2.0, photos=("p-azalea.png", "p-moon.png", "p-lanterns.png", "p-kimchi.png")):
@@ -139,18 +141,18 @@ def pad(w=1.35):
     box((0, d - .03, .08), (w * 1.02, .1, .19), mat("#2f5b4e", .85, sheen=.3), .02)
 
 
-def pencil(at, turn, length=1.1, color="#d9a441"):
+def pencil(at, turn, length=1.25, color="#d9a441"):
     x, y, z = at
     c, s = math.cos(turn), math.sin(turn)
 
     def on(t):
-        return (x + c * t, y + s * t, z + .055)
+        return (x + c * t, y + s * t, z + .036)
     rot = (0, UP, turn)
-    cyl(on(length / 2), .05, length, mat(color, .35, coat=.6), rot, .005, sides=6)
-    cyl(on(length + .08), .049, .17, mat("#e6c79a", .7), rot, .001, r2=.012, sides=24)
-    cyl(on(length + .175), .013, .035, mat("#2a2a2c", .4), rot, .001, r2=.001, sides=16)
-    cyl(on(-.05), .052, .1, mat("#c7c7c0", .25, metal=1), rot, .004)
-    cyl(on(-.14), .05, .1, mat("#cf8e8a", .8), rot, .015)
+    cyl(on(length / 2), .034, length, mat(color, .35, coat=.6), rot, .003, sides=6)
+    cyl(on(length + .055), .033, .11, mat("#e6c79a", .7), rot, .001, r2=.009, sides=24)
+    cyl(on(length + .12), .01, .03, mat("#2a2a2c", .4), rot, .001, r2=.001, sides=16)
+    cyl(on(-.04), .035, .08, mat("#c7c7c0", .25, metal=1), rot, .003)
+    cyl(on(-.105), .034, .07, mat("#cf8e8a", .8), rot, .01)
 
 
 def seal(size=1.0):
@@ -225,32 +227,58 @@ def flower(at, size, r, colors=("#d8628f", "#e78fb0", "#c94a7c")):
 
 
 # ---------------------------------------------------------------- outside
-def person(coat="#a9552f", scarf="#e9d9ae", hair="#35291f", bun=True, hat=None, legs=False, k=1.0):
-    """Someone seen from behind, sitting (or standing, with legs)."""
-    wool = knit(coat)
-    body = [(0, 0), (.6, .0), (.66, .12), (.6, .5), (.52, .85), (.44, 1.1), (.27, 1.25), (0, 1.28)]
-    lift = .55 if legs else 0
-    if legs:
-        for x in (-.2, .2):
-            cyl((x * k, 0, .3 * k), .13 * k, .6 * k, mat("#3d3b3a", .9), bevel=.03)
-            ball((x * k, -.06 * k, .07 * k), (.16 * k, .24 * k, .1 * k), mat("#5d4330", .8))
-    lathe([(r * k, (z + lift) * k) for r, z in body], wool, squash=(1, .74))
-    for s in (-1, 1):
-        ball((s * .37 * k, 0, (.99 + lift) * k), (.2 * k, .185 * k, .2 * k), wool, 32)
-        tube([(s * .4 * k, 0, (.98 + lift) * k), (s * .6 * k, -.08 * k, (.72 + lift) * k), (s * .52 * k, .24 * k, (.34 + lift) * k)], [.175 * k, .165 * k, .13 * k], wool)
-    lathe([(.2 * k, (1.16 + lift) * k), (.3 * k, (1.17 + lift) * k), (.315 * k, (1.26 + lift) * k), (.27 * k, (1.36 + lift) * k), (.18 * k, (1.38 + lift) * k)], knit(scarf))
-    ball((0, .03 * k, (1.62 + lift) * k), (.285 * k, .29 * k, .32 * k), mat("#e0b48e", .6, sss=.2))
-    hm = mat(hair, .55, grain=1, scale=22, stretch=(6, 6, .7), sheen=.2)
-    if hat:
-        lathe([(.33 * k, (1.7 + lift) * k), (.335 * k, (1.76 + lift) * k), (.3 * k, (1.86 + lift) * k), (.16 * k, (1.98 + lift) * k), (0, (2.0 + lift) * k)], knit(hat))
-        lathe([(.31 * k, (1.68 + lift) * k), (.36 * k, (1.71 + lift) * k), (.355 * k, (1.8 + lift) * k), (.32 * k, (1.82 + lift) * k)], knit(hat))
-        ball((0, 0, (2.04 + lift) * k), .085 * k, knit("#f1ead8"))
-        ball((0, -.03 * k, (1.56 + lift) * k), (.285 * k, .28 * k, .24 * k), hm)
-    else:
-        ball((0, -.035 * k, (1.67 + lift) * k), (.31 * k, .3 * k, .325 * k), hm)
-        if bun:
-            ball((.02 * k, -.12 * k, (2.02 + lift) * k), (.15 * k, .14 * k, .13 * k), hm)
-            lathe([(.12 * k, 0), (.135 * k, .015 * k), (.12 * k, .03 * k)], mat("#b7607f", .6), (.02 * k, -.11 * k, (1.92 + lift) * k))
+def person(coat="#b4552c", scarf="#efe1b8", hair="#35291f", bun=True, hat=None, pose="stand", look=0.0, hands=None, trousers="#4a4f5c", k=1.0):
+    """Someone, seen best from behind; their front is +y. pose is "stand" or "sit" (legs crossed,
+    on a floor). look turns the head. hands are two points, left and right, that they reach."""
+    wool, cloth, skin = knit(coat), mat(trousers, .95, grain=.5, scale=60, sheen=.2), mat("#e3b893", .6, sss=.2)
+    up = .82 if pose == "stand" else 0
+    with Group("body", size=k):
+        limbs([  # the coat: hem, waist, shoulders, neck
+            [((0, 0, up + .1), (.4, .3, .12)), ((0, 0, up + .42), (.36, .26, .2)), ((0, .01, up + .82), (.37, .25, .18)), ((0, .01, up + .98), (.27, .2, .14)), ((0, .02, up + 1.1), (.15, .14, .1))],
+            *[[((x * .3, 0, up + .93), .16), ((x * .4, 0, up + .88), .15)] for x in (-1, 1)],
+            *[_arm(x, up, hand) for x, hand in zip((-1, 1), hands or [(-.5, .1, up + .16), (.5, .1, up + .16)])],
+        ], wool, .028, 8)
+        for x, y, z in hands or [(-.5, .1, up + .16), (.5, .1, up + .16)]:
+            ball((x, y + .03, z - .05), (.085, .095, .1), skin, 32)
+        # the hem and one seam down the back, so that it reads as a coat
+        lathe([(.37, up + .02), (.43, up - .01), (.44, up + .05), (.4, up + .1)], wool, squash=(1, .76))
+        tube([(0, -.235, up + .95), (0, -.262, up + .55), (0, -.3, up + .06)], .009, mat("#7a3a1e", .9))
+        if pose == "stand":
+            for x in (-.17, .17):
+                limbs([[((x, 0, .95), .19), ((x * 1.05, .02, .5), .15), ((x * 1.1, 0, .16), .125)]], cloth, .03, 6)
+                limbs([[((x * 1.1, -.04, .1), (.13, .15, .1)), ((x * 1.2, .17, .075), (.125, .17, .08))]], mat("#6b4a33", .75), .025, 6)
+                box((x * 1.14, .06, .02), (.27, .46, .05), mat("#3a2c22", .9), .02)
+        else:
+            for x in (-1, 1):  # knees out to the sides, shins folded in front
+                limbs([[((x * .2, .05, .17), .2), ((x * .66, .3, .19), .17), ((x * .72, .38, .17), .155), ((-x * .02, .62, .12), .115)]], cloth, .03, 6)
+        with Group("head", (0, .02, up + 1.12), look):
+            lathe([(.13, 0), (.26, .0), (.285, .08), (.26, .17), (.17, .2)], knit(scarf))
+            ball((0, .02, .42), (.26, .265, .295), skin)
+            ball((0, .285, .4), (.032, .04, .035), skin, 24)
+            for x in (-1, 1):
+                ball((x * .26, .0, .4), (.035, .06, .075), skin, 24)
+                ball((x * .1, .265, .455), .024, mat("#2b221c", .4), 16)
+                ball((x * .15, .235, .375), (.05, .02, .036), mat("#e29a84", .8), 16)
+            strands = mat(hair, .55, grain=1, scale=22, stretch=(6, 6, .7), sheen=.2)
+            if hat:
+                ball((0, -.03, .4), (.272, .262, .25), strands)
+                lathe([(.285, .5), (.29, .56), (.27, .68), (.15, .8), (0, .83)], knit(hat), (0, .01, 0))
+                lathe([(.28, .46), (.32, .48), (.315, .58), (.285, .6)], knit(hat), (0, .01, 0))
+                ball((0, 0, .87), .08, knit("#f1ead8"))
+            else:
+                limbs([[((0, -.045, .5), (.275, .25, .25)), ((0, -.07, .36), (.262, .22, .22))], [((-.17, .11, .59), (.12, .1, .1)), ((.17, .11, .59), (.12, .1, .1))]], strands, .022, 6)
+                if bun:
+                    ball((0, -.14, .82), (.135, .13, .12), strands)
+                    lathe([(.1, 0), (.12, .015), (.1, .03)], mat("#b7607f", .6), (0, -.12, .73))
+
+
+def _arm(x, up, hand):
+    """A sleeve from the shoulder to a hand, the elbow a little out and down."""
+    s, h = (x * .4, 0, up + .88), hand
+    reach = math.dist(s, h)
+    out = math.sqrt(max(0, .41 ** 2 - (reach / 2) ** 2)) + .04
+    e = ((s[0] + h[0]) / 2 + x * out * .75, (s[1] + h[1]) / 2 - out * .35, (s[2] + h[2]) / 2 - out * .3)
+    return [(s, .15), (e, .125), (h, .1)]
 
 
 def backpack(color="#3f6075", k=1.0):
@@ -291,14 +319,90 @@ def bush(k=1.0, seed=0, bloom=True):
             flower((math.cos(a) * math.cos(b) * .62 * k, math.sin(a) * math.cos(b) * .4 * k, (.2 + math.sin(b) * .42) * k), r.uniform(.07, .11) * k, r)
 
 
-def ridge(width, base, height, color, y, seed, steps=70, thick=1.6):
-    """One line of soft hills."""
+def pine(k=1.0, seed=0, color="#3f6b4c", snow=False):
+    """A red pine of the kind that grows on these ridges: a bent trunk, flat clouds of needles."""
     r = random.Random(seed)
-    waves = [(r.uniform(.5, 1.0), r.uniform(0, 6.28), 1), (r.uniform(1.2, 1.9), r.uniform(0, 6.28), .42)]
-    pts = []
-    for i in range(steps + 1):
-        x = -width / 2 + width * i / steps
-        z = sum(a * math.sin(x * f * 6.28 / width * 2.2 + p) for f, p, a in waves)
-        pts.append((x, base + height * (.62 + .24 * z)))
-    pts += [(width / 2, base - 3), (-width / 2, base - 3)]
-    return cut(pts, mat(color, .95, grain=.3, scale=5, sheen=.3), thick, .55, (0, y, 0))
+    bark = mat("#94573a", .95, grain=1, scale=14, stretch=(1, 1, .4))
+    side = r.choice((-1, 1))
+    spine = [(0, 0, 0), (side * .16, 0, .8), (-side * .1, .05, 1.6), (side * .14, 0, 2.3), (side * .05, 0, 2.9)]
+    with Group("pine", size=k):
+        tube(spine, [.12, .1, .085, .06, .03], bark)
+        c = [int(color[i:i + 2], 16) for i in (1, 3, 5)]
+        crowns = [(spine[2], -side * .72, .62), (spine[2], side * .6, .5), (spine[3], side * .72, .6), (spine[3], -side * .52, .52), (spine[4], 0, .66)]
+        for i, ((x, y, z), dx, w) in enumerate(crowns):
+            at = (x + dx, y + r.uniform(-.25, .25), z + r.uniform(.12, .3))
+            if dx:
+                tube([(x, y, z - .12), (x + dx * .5, at[1] * .5, z + .02), (at[0], at[1], at[2] - .05)], [.045, .035, .02], bark)
+            shade = "#" + "".join(f"{max(0, min(255, int(v * (.84 + .09 * i) + r.uniform(-5, 5)))):02x}" for v in c)
+            puffs = [[((at[0] + r.uniform(-.55, .55) * w, at[1] + r.uniform(-.4, .4) * w, at[2] + r.uniform(-.03, .1)), (r.uniform(.34, .5) * w * 1.25, r.uniform(.34, .5) * w, .16 + .07 * w))] for _ in range(9)]
+            limbs(puffs, mat(shade, .97, grain=1, scale=16, sheen=.4), .045, 3)
+            if snow:
+                limbs([[((p[0], p[1], p[2] + .1), (q[0] * .86, q[1] * .86, q[2] * .8))] for ((p, q),) in puffs], mat("#f1f5f9", .8, sss=.2, grain=.3, scale=20), .045, 4)
+
+
+def mountain(width, base, height, color, y, seed, trees=5200, size=.27):
+    """One wooded ridge: a worn, uneven line, with small trees all over its near side."""
+    r = random.Random(seed)
+    waves = [(r.uniform(.8, 1.15) * f, r.uniform(0, 6.28), a) for f, a in ((1, .42), (2.1, .2), (4.3, .08), (9, .03))]
+
+    def crest(x):
+        t = x / width * 6.28 * 1.6
+        return base + height * (.5 + sum(a * (1 - 2 * math.sqrt(math.sin(t * f * .5 + p) ** 2 + .02)) for f, p, a in waves))
+
+    def on(x, t):
+        return (x + .5 * math.sin(t * 9 + x), y - t * 5, crest(x + t * .8) - t * (height + 2.4) - .25 * math.sin(x * 2.3 + t * 7) * t)
+    n, d = 150, 16
+    verts = [on(-width / 2 + width * i / n, j / d) for j in range(d + 1) for i in range(n + 1)]
+    ground = mat(color, .97, grain=.7, scale=3, sheen=.4)
+    mesh("mountain", verts, [(j * (n + 1) + i, (j + 1) * (n + 1) + i, (j + 1) * (n + 1) + i + 1, j * (n + 1) + i + 1) for j in range(d) for i in range(n)], ground, True)
+    # the trees are four meshes, one a shade, so that a whole wood costs no more than four things
+    c = [int(color[i:i + 2], 16) for i in (1, 3, 5)]
+    rows, around = 5, 8
+    ball_v = [(0, 0, 1)] + [(math.sin(math.pi * j / rows) * math.cos(6.283 * i / around), math.sin(math.pi * j / rows) * math.sin(6.283 * i / around), math.cos(math.pi * j / rows)) for j in range(1, rows) for i in range(around)] + [(0, 0, -1)]
+    last = len(ball_v) - 1
+    ball_f = [(0, 1 + i, 1 + (i + 1) % around) for i in range(around)] + [(last, last - around + (i + 1) % around, last - around + i) for i in range(around)]
+    ball_f += [(1 + j * around + i, 1 + (j + 1) * around + i, 1 + (j + 1) * around + (i + 1) % around, 1 + j * around + (i + 1) % around) for j in range(rows - 2) for i in range(around)]
+    for kind in range(4):
+        verts, faces = [], []
+        for _ in range(trees // 4):
+            x, t = r.uniform(-width / 2, width / 2), r.random() ** 1.7 * .8
+            s = size * r.uniform(.6, 1.15)
+            px, py, pz = on(x, t)
+            first = len(verts)
+            verts += [(px + v[0] * s * 1.1, py - .1 + v[1] * s * .8, pz + s * .35 + v[2] * s) for v in ball_v]
+            faces += [tuple(first + i for i in f) for f in ball_f]
+        shade = "#" + "".join(f"{int(v * (.8 + .11 * kind)):02x}" for v in c)
+        mesh("wood", verts, faces, mat(shade, .97, grain=.8, scale=2, sheen=.4), True)
+
+
+def mist(x, y, z, width, height, color="#f3efe2", amount=.75):
+    """A bank of morning mist lying between two ridges."""
+    m = bpy.data.materials.new("mist")
+    m.use_nodes = True
+    n, l = m.node_tree.nodes, m.node_tree.links
+    tc, sp, ramp = n.new("ShaderNodeTexCoord"), n.new("ShaderNodeSeparateXYZ"), n.new("ShaderNodeValToRGB")
+    no, mul, clear, glow, mix = n.new("ShaderNodeTexNoise"), n.new("ShaderNodeMath"), n.new("ShaderNodeBsdfTransparent"), n.new("ShaderNodeEmission"), n.new("ShaderNodeMixShader")
+    l.new(tc.outputs["Generated"], sp.inputs[0])
+    l.new(sp.outputs[1], ramp.inputs[0])
+    ramp.color_ramp.interpolation = "EASE"
+    ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[0].color = .2, (1, 1, 1, 1)
+    ramp.color_ramp.elements[1].position, ramp.color_ramp.elements[1].color = 1, (0, 0, 0, 1)
+    no.inputs["Scale"].default_value = 3
+    l.new(tc.outputs["Generated"], no.inputs["Vector"])
+    mul.operation = "MULTIPLY"
+    l.new(ramp.outputs[0], mul.inputs[0])
+    l.new(no.outputs["Fac"], mul.inputs[1])
+    more = n.new("ShaderNodeMath")
+    more.operation, more.use_clamp = "MULTIPLY", True
+    more.inputs[1].default_value = amount * 1.8
+    l.new(mul.outputs[0], more.inputs[0])
+    glow.inputs[0].default_value = lin(color)
+    l.new(more.outputs[0], mix.inputs[0])
+    l.new(clear.outputs[0], mix.inputs[1])
+    l.new(glow.outputs[0], mix.inputs[2])
+    l.new(mix.outputs[0], n["Material Output"].inputs[0])
+    bpy.ops.mesh.primitive_plane_add(size=1, location=(x, y, z), rotation=(UP, 0, 0))
+    o = bpy.context.object
+    o.scale = (width, height, 1)
+    o.data.materials.append(m)
+    o.visible_shadow = o.visible_diffuse = False

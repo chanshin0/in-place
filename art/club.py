@@ -1,6 +1,6 @@
 """The Slow Walkers' room, at seven in the evening: another house, made at the same bench.
 Blue felt and ash instead of plaster and pine; one bulb instead of the sun.
-  blender -b --factory-startup -P art/club.py -- art/out frame=wide|tall
+  blender -b --factory-startup -P art/club.py -- art/out frame=wide|tall lang=en|ko
 """
 import sys
 from pathlib import Path
@@ -11,8 +11,8 @@ from props import *  # noqa: E402,F403
 
 ASH = ("#dcc39a", "#b99868")
 FRAMES = {
-    "wide": dict(px=(1920, 800), across=15.6, middle=2.3, hats=[-6.25, -5.05, -3.85, -2.65, -1.45, -.25], board=(3.95, 1.0)),
-    "tall": dict(px=(900, 900), across=7.2, middle=2.2, hats=[-2.95, -1.9, -.85], board=(1.72, .72)),
+    "wide": dict(px=(2400, 1000), across=15.6, middle=2.3, hats=[-6.25, -5.05, -3.85, -2.65, -1.45, -.25], board=(3.95, 1.0)),
+    "tall": dict(px=(1125, 1125), across=7.2, middle=2.2, hats=[-2.95, -1.9, -.85], board=(1.72, .72)),
 }
 WOOL = ["#c78a35", "#8b3f3a", "#dfd6bd", "#4f7460", "#b8623b", "#6c5b86"]
 
@@ -70,7 +70,7 @@ def club(frame):
         sheet(1.8, 1.8 * 820 / 1100, printed("map.png"), .05, .01, 4, (1.22, -.07, 2.32), (UP, -.04, 0))
         pin(1.22, 2.9, -.12)
         sheet(1.1, 1.1 * 900 / 800, printed("clubnote.png"), .06, .01, 6, (1.05, -.07, .85), (UP, .05, 0))
-        pin(1.05, 1.36, -.12)
+        pin(1.05, 1.44, -.12)
         with Group("bell", (2.05, -.12, .9)):
             lathe([(.02, .26), (.09, .24), (.12, .12), (.17, 0), (.16, 0)], mat("#d2a548", .25, metal=1))
     # the bulb that everybody meets under
@@ -84,7 +84,7 @@ def club(frame):
     w, h = f["px"]
     long = f["across"] * max(1, h / w)
     camera((0, -12.5, 3.4), (0, 3, 3.4), 36 * 15.5 / long, shift=(0, (f["middle"] - 3.4) / long))
-    shoot(f"club-{frame}", w, h, 192, .3)
+    shoot(f"club-{frame}-{LANG}", w, h, 128, .3)
 
 
 club(OPT.get("frame", "wide"))

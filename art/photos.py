@@ -40,32 +40,53 @@ def ground(f, m, w=26, y0=-6, y1=15, n=90):
 COATS = ["#a9552f", "#3b6458", "#5b5a7d", "#b98635", "#7c3a33", "#3f6075", "#8a6a86", "#5f7a4a"]
 
 
+def lantern(x, y, z, lit=8):
+    """A paper lantern in a small wooden frame, hanging from a hand."""
+    frame = mat("#5b3d26", .8)
+    box((x, y, z - .3), (.26, .26, .34), mat("#ffd08a", .7, glow=lit), .03)
+    for dz in (-.12, -.49):
+        box((x, y, z + dz), (.31, .31, .045), frame, .01)
+    for dx in (-.13, .13):
+        for dy in (-.13, .13):
+            box((x + dx, y + dy, z - .3), (.03, .03, .38), frame, .004)
+    tube([(x - .1, y, z - .1), (x, y, z + .02), (x + .1, y, z - .1)], .012, frame)
+
+
 def lanterns():
-    start((.16, .24, .42), .55)
-    sky("#2b4468", "#8aa0b8", strength=.55)
-    hill = lambda x, y: .25 * y + .3 * math.sin(x * .5 + 1) + .12 * math.sin(y * 1.3 + x) + max(0, x) * .08  # noqa: E731
-    ground(hill, mat("#eef3f7", .7, sss=.25, grain=.25, scale=20))
-    path = lambda t: (-3.6 + 6.6 * t + .7 * math.sin(t * 6), -1.6 + 9 * t)  # noqa: E731
-    for i in range(9):
-        t = i / 8
-        x, y = path(t)
-        z = hill(x, y) - .06
-        with Group("walker", (x, y, z), -.5 + .5 * math.sin(t * 6), size=.62):
-            person(COATS[i % 8], hat=COATS[(i * 3 + 1) % 8], legs=True)
-            tube([(.52, .2, .95), (.7, .35, 1.0), (.78, .35, .92)], .02, mat("#4a3322"))
-            lathe([(0, .5), (.12, .5), (.13, .56), (.13, .78), (.1, .86), (0, .9)], mat("#ffcf78", .6, glow=7), (.78, .35, 0))
-        lamp((x + .42 * math.cos(-.4), y + .1, z + .5), 9, .1, (1, .62, .26))
-        for k in range(3):
-            ball((x - .2 - k * .27, y - .32 - k * .3, hill(x - .2 - k * .27, y - .32 - k * .3) + .0), (.07, .1, .02), mat("#b9c8d8", .9))
+    """Seven people going up through the snow in one line, each with a light."""
+    start((.2, .3, .5), .62)
+    sky("#2c4a72", "#9db4c8", strength=.6)
+    hill = lambda x, y: .2 * y + .16 * math.sin(x * .6 + 1) + .07 * math.sin(y * 1.3 + x)  # noqa: E731
+    trail = lambda y: -2.5 + .62 * y + .5 * math.sin(y * .62)  # noqa: E731
+
+    def snow(x, y):
+        dip = math.exp(-((x - trail(y)) / .55) ** 2)
+        return hill(x, y) - .16 * dip
+    ground(snow, mat("#eef3f8", .75, sss=.2, grain=.3, scale=18), 26, -6, 15, 150)
+    for i in range(7):
+        y = -.6 + i * 1.38
+        x = trail(y)
+        turn = -math.atan2(.62 + .31 * math.cos(y * .62), 1)
+        swing = .1 if i % 2 else -.06
+        with Group("walker", (x, y, snow(x, y) - .02), turn, size=.8):
+            person(COATS[i % 8], scarf=["#f1e4bd", "#e4c9c0", "#dfe6da"][i % 3], hat=COATS[(i * 3 + 1) % 8], look=(.25, -.2, 0)[i % 3], hands=[(-.5, .1 + swing, .98), (.56, .34, 1.12)])
+            lantern(.58, .4, 1.06)
+        c, s = math.cos(turn), math.sin(turn)
+        lx, ly = x + (.58 * c - .4 * s) * .8, y + (.58 * s + .4 * c) * .8
+        lamp((lx, ly - .18, snow(x, y) + .62), 15, .14, (1, .62, .28))
+    for i in range(34):  # the steps already taken
+        y = -3.4 + i * .32
+        x = trail(y) + (.12 if i % 2 else -.12)
+        ball((x, y, snow(x, y) + .005), (.075, .13, .03), mat("#a9bdd2", .9), 16)
+    for i, (x, y, k) in enumerate([(-5.4, 3.5, 1.5), (-4.0, 7.2, 1.35), (5.4, 2.6, 1.55), (7.6, 6, 1.5), (-7.6, 6.4, 1.6), (.4, 11, 1.2)]):
+        with Group("t", (x, y, hill(x, y) - .1), size=k):
+            pine(1, i, "#33604f", True)
     r = random.Random(3)
-    for i, (x, y) in enumerate([(-6, 5), (-4.6, 8), (-2.2, 10), (6.2, 3), (7, 7), (4.8, 10.5), (-7.4, 1.5), (8.4, 1)]):
-        with Group("t", (x, y, hill(x, y) - .1), size=r.uniform(1.1, 1.7)):
-            tree(1, "#2f5a50", i, True)
-    for _ in range(230):
-        ball((r.uniform(-7, 7), r.uniform(-2.5, 7), r.uniform(0, 7.5)), r.uniform(.014, .036), mat("#ffffff", .8, glow=.5), 8)
-    sun((-.5, -.3, 1), .5, (.5, .65, 1), .3)
-    camera((-.6, -9, 3.7), (.1, 2, 1.9), 40)
-    shoot("photo-lanterns", 1100, 688, 96, .25)
+    for _ in range(170):
+        ball((r.uniform(-6, 6), r.uniform(-3.5, 7), r.uniform(0, 7)), r.uniform(.014, .034), mat("#ffffff", .8, glow=.5), 8)
+    sun((-.5, -.3, 1), .7, (.55, .7, 1), .3)
+    camera((-1.3, -8.2, 2.9), (-.5, 2, 1.75), 42)
+    shoot("photo-lanterns", 1100, 688, 160, .35)
 
 
 def kimchi():
@@ -95,14 +116,11 @@ def kimchi():
         lathe([(0, 0), (.42, .02), (.55, .28), (.56, .3), (.5, .28), (.36, .08), (0, .05)], mat("#8f9d97", .3, metal=.8), (x, .1, 1.05))
         ball((x, .1, 1.16), (.46, .46, .12), red, 24)
     for i in range(6):
-        with Group("p", (-3 + i * 1.2, 2.1, 0), math.pi + r.uniform(-.25, .25), size=.92):
-            person(COATS[i], scarf=COATS[(i + 5) % 8], hat=COATS[(i + 3) % 8], legs=True)
         x = -3 + i * 1.2
+        with Group("p", (x, 1.95, 0), math.pi + r.uniform(-.12, .12), size=.92):
+            person(COATS[i], scarf=["#f1e4bd", "#dfe6da"][i % 2], hat=COATS[(i + 3) % 8], hands=[(-.2, .72, 1.36), (.2, .76, 1.36)], look=r.uniform(-.35, .35))
         for s in (-1, 1):
-            tube([(x + s * .42, 1.85, 1.38), (x + s * .4, 1.55, 1.2), (x + s * .2, 1.24, 1.15)], .1, knit(COATS[i]))
-            ball((x + s * .19, 1.16, 1.14), .1, mat("#d8452f", .4, coat=.4), 24)
-            ball((x + s * .1, 1.79, 1.95), .032, mat("#2b221c", .4), 12)
-            ball((x + s * .19, 1.84, 1.87), (.06, .03, .045), mat("#e08e78", .8), 12)
+            ball((x + s * .19, 1.22, 1.23), .105, mat("#d8452f", .4, coat=.4), 24)
     area((-4, -5, 7), 700, 4, (1, .95, .86), (0, 1, 1))
     sun((-.5, -.7, .9), 2.2, (1, .93, .8), .05)
     camera((0, -6.4, 3.5), (0, 1.3, 1.25), 43)
@@ -125,7 +143,7 @@ def azalea():
                 bush(1, i * 2 + (s > 0))
     for i, (x, y) in enumerate([(-4.6, 4), (4.7, 5), (-3.8, 8), (3.6, 9), (6.2, 2.5), (-6.2, 1.5)]):
         with Group("t", (x, y, slope(x, y)), size=1.7):
-            tree(1, "#4f8558", i)
+            pine(.8, i, "#4f8558")
     sun((-.6, -.35, .8), 4, (1, .9, .72), .03)
     camera((.3, -5.6, 1.9), (0, 3, 1.8), 34)
     shoot("photo-azalea", 1100, 688, 96, -.2)
@@ -135,8 +153,8 @@ def bell():
     start((.8, .88, .92), .7)
     sky("#b9d2d2", "#f1ecd6", strength=1)
     ground(lambda x, y: -.02 + .02 * math.sin(x * 2), mat("#8aa06a", .95, grain=.8, scale=7))
-    ridge(24, 1.2, 3.4, "#8fb0a0", 12, 5)
-    ridge(24, .3, 2.8, "#6c9581", 10, 8)
+    mountain(26, 1.2, 3.4, "#8fb0a0", 13, 5, 2600, .2)
+    mountain(26, .2, 2.6, "#6c9581", 11, 8, 2600, .2)
     for i in range(3):
         box((0, 0, .1 + i * .16), (4.6 - i * .5, 3.6 - i * .5, .18), mat(("#b9b8ab", "#c9c7b9", "#adada1")[i], .9, grain=.7, scale=9), .05)
     post = dark_wood("z")
@@ -161,12 +179,12 @@ def bell():
     lathe([(.02, 2.95), (.42, 2.92), (.58, 2.6), (.68, 2.0), (.74, 1.35), (.74, 1.3), (.68, 1.3)], bronze)
     for z, r in ((2.72, .55), (1.5, .74)):
         lathe([(r, z - .06), (r + .04, z), (r, z + .06)], bronze)
-    tube([(.55, -.4, 1.75), (1.3, -1.0, 1.55), (2.2, -1.5, 1.35), (2.6, -1.6, 1.3)], .045, mat("#dcc791", .95, grain=1, scale=60))
+    tube([(.5, -.55, 1.75), (1.1, -1.4, 1.66), (1.9, -1.8, 1.66), (2.5, -1.86, 1.76)], .045, mat("#dcc791", .95, grain=1, scale=60))
     with Group("p", (2.95, -1.75, 0), .9, size=1.05):
-        person("#a9552f", legs=True)
+        person("#a9552f", hands=[(-.12, .5, 1.72), (.12, .56, 1.62)])
     for i, (x, y) in enumerate([(-5, 4), (5.4, 5), (-6.6, 2), (6.8, 2.6)]):
         with Group("t", (x, y, 0), size=1.7):
-            tree(1, "#4a7a5c", i + 9)
+            pine(.8, i + 9, "#4a7a5c")
     sun((-.7, -.6, .75), 4.2, (1, .9, .72), .03)
     camera((-.6, -9.6, 2.3), (.25, 0, 2.25), 44)
     shoot("photo-bell", 1100, 688, 96, -.1)
@@ -176,21 +194,21 @@ def moon():
     start((.08, .14, .26), .6)
     sky("#14233c", "#3d5f7c", strength=.6)
     ground(lambda x, y: .12 * math.sin(x * .7) + max(0, y - 2) * .1, mat("#3a5560", .95, grain=.6, scale=8))
-    ridge(26, 1.0, 3.8, "#33536b", 13, 3)
-    ridge(26, .3, 2.8, "#26425a", 11, 14)
-    ball((2.6, 14, 7.0), 1.25, mat("#fff1c4", .8, glow=5, grain=.5, scale=2))
+    mountain(28, 1.0, 3.8, "#33536b", 13.5, 3, 2600, .2)
+    mountain(28, .3, 2.6, "#26425a", 11.5, 14, 2600, .2)
+    ball((2.6, 14, 7.0), .95, mat("#ffe9b0", .8, glow=1.5, grain=.5, scale=2))
     for i, (x, y) in enumerate([(-5, 3), (-3.6, 6), (-6.2, 6), (4.8, 4), (6.4, 6), (3.6, 8), (-1.8, 9)]):
         with Group("t", (x, y, .2), size=1.8):
-            tree(1, "#27504f", i)
+            pine(.8, i, "#27504f")
     stone = mat("#7f8d92", .9, grain=.8, scale=8)
     for i in range(13):
         a = math.pi * i / 12
         box((-2.7 * math.cos(a), 1.2, .05 + .82 * math.sin(a)), (.62, 1.3, .3), stone, .08, (0, -math.atan2(.82 * math.cos(a), 2.7 * math.sin(a) + 1e-6), 0))
     with Group("a", (-.5, 1.1, .95), .1, size=.8):
-        person("#7c3a33", legs=True)
+        person("#7c3a33", pose="stand")
     with Group("b", (.45, 1.2, .92), -.12, size=.8):
-        person("#c39a4e", hat="#3f6075", legs=True)
-        lathe([(0, .5), (.12, .5), (.13, .56), (.13, .78), (.1, .86), (0, .9)], mat("#ffcf78", .6, glow=9), (.78, .2, 0))
+        person("#c39a4e", hat="#3f6075", pose="stand")
+        lantern(.6, .14, .95)
     lamp((1.1, 1.0, 1.4), 26, .12, (1, .62, .28))
     sun((.45, .5, .8), 1.6, (.7, .84, 1), .03)
     camera((-.2, -7, 1.9), (.1, 2, 2.3), 38)

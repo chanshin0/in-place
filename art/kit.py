@@ -4,7 +4,7 @@ Run a scene file with Blender 5:
   blender -b --factory-startup -P art/room.py -- OUT_FOLDER [name=value ...]
 
 Values any scene takes: samples=, scale= (size of the picture), eye=x,y,z to=x,y,z lens= (another
-camera), exposure=, name= (file name), paper.<name>.png=PATH (other words on that sheet).
+camera), exposure=, name= (file name), lang=en|ko (what the papers are written in), paper.<name>.png=PATH (other words on that sheet).
 
 Units are about 30 cm. x goes right, y goes away from the viewer, z goes up.
 """
@@ -20,6 +20,8 @@ HERE = Path(__file__).resolve().parent
 _args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 OUT = Path(_args[0]) if _args else HERE / "out"
 OPT = dict(one.split("=", 1) for one in _args[1:])
+
+LANG = OPT.get("lang", "en")  # the language on the papers
 
 
 def lin(h):
@@ -144,7 +146,7 @@ def printed(name, rough=.75, glow=0, through=0):
     m, n, l, b = _new(key)
     t = n.new("ShaderNodeTexImage")
     name = OPT.get(f"paper.{name}", name)
-    path = Path(name) if Path(name).is_absolute() else OUT / "textures" / name
+    path = Path(name) if Path(name).is_absolute() else OUT / "textures" / LANG / name
     t.image = bpy.data.images.load(str(path))
     b.inputs["Roughness"].default_value = rough
     l.new(t.outputs["Color"], b.inputs["Base Color"])
@@ -238,6 +240,32 @@ def ball(p, s, m, seg=64):
     o = bpy.context.object
     o.scale = s if hasattr(s, "__len__") else (s,) * 3
     return _fin(o, m)
+
+
+def limbs(chains, m, voxel=.03, smooth=10):
+    """One soft body from chains of [(point, radius), ...]. A radius may be (x, y, z)."""
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3, radius=1)
+    one = bpy.context.object
+    base, tris = [v.co.copy() for v in one.data.vertices], [tuple(q.vertices) for q in one.data.polygons]
+    bpy.data.objects.remove(one)
+    verts, faces = [], []
+    for chain in chains:
+        balls = []
+        for (p, r), (q, s) in zip(chain, chain[1:] or chain):
+            r, s = (Vector(v if hasattr(v, "__len__") else (v,) * 3) for v in (r, s))
+            p, q = Vector(p), Vector(q)
+            n = max(1, int((q - p).length / (min(*r, *s) * .4)))
+            balls += [(p.lerp(q, i / n), r.lerp(s, i / n)) for i in range(n + 1)]
+        for at, r in balls:
+            start = len(verts)
+            verts += [(at.x + v.x * r.x, at.y + v.y * r.y, at.z + v.z * r.z) for v in base]
+            faces += [tuple(start + i for i in t) for t in tris]
+    o = mesh("limbs", verts, faces, m, True)
+    a = o.modifiers.new("r", "REMESH")
+    a.mode, a.voxel_size, a.use_smooth_shade = "VOXEL", voxel, True
+    b = o.modifiers.new("s", "SMOOTH")
+    b.factor, b.iterations = .5, smooth
+    return o
 
 
 def cyl(p, r, h, m, rot=(0, 0, 0), bevel=.02, r2=None, sides=64):
