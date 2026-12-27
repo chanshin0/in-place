@@ -31,7 +31,7 @@ def pin(x, z, y=-.06, color="#c9a24a"):
 def schedule(w=2.7):
     """The week on one large sheet, hanging from a wooden strip."""
     k = w * 1130 / 1500
-    sheet(w, k, printed("schedule.png"), .07, .012, 2, (0, -.05, k / 2), (UP, 0, 0))
+    sheet(w, k, printed("schedule.png"), .07, .012, 2, (0, -.05, k / 2), (UP, 0, 0)).name = "week"
     box((0, -.08, k + .02), (w + .16, .14, .13), dark_wood(), .03)
     tube([(-w * .3, -.04, k + .08), (0, 0, k + .22), (w * .3, -.04, k + .08)], .012, mat("#d8c9a4", .9), True)
     pin(0, k + .23, -.03)
@@ -69,7 +69,7 @@ def binder(w=1.5):
         r = random.uniform(-.018, .018)
         sheet(w * .84, d * .88, mat(PAPER, .8), .012, .012, i, on(r, d / 2, .09 + i * .017), (t, 0, r))
     sheet(w * .84, d * .88, printed("slip2.png"), .02, .01, 3, on(.03, d / 2 + .02, .25), (t, 0, -.05))
-    sheet(w * .84, d * .88, printed("slip.png"), .05, .01, 1, on(-.01, d / 2, .275), (t, 0, .025))
+    sheet(w * .84, d * .88, printed("slip.png"), .05, .01, 1, on(-.01, d / 2, .275), (t, 0, .025)).name = "slip"
     for x in (-.22, .22):
         a = [on(x * w, d * .885, .08), on(x * w, d * .9, .4), on(x * w, d * 1.0, .4), on(x * w, d * 1.02, .06)]
         tube(a, .026, mat("#c9ccc6", .2, metal=1))
@@ -109,7 +109,8 @@ def guestbook(w=2.0):
     box((0, d / 2, .03), (w * 1.05, d * 1.07, .05), mat("#2f5b4e", .9, grain=.6, scale=100, sheen=.3), .02)
     for side, name in ((-1, "pagel.png"), (1, "pager.png")):
         for layer in range(6):
-            _page(side, w / 2 * (1 - .006 * (5 - layer)), d, .055 + layer * .012, printed(name) if layer == 5 else mat(PAPER, .8))
+            leaf = _page(side, w / 2 * (1 - .006 * (5 - layer)), d, .055 + layer * .012, printed(name) if layer == 5 else mat(PAPER, .8))
+            leaf.name = name[:5] if layer == 5 else "leaf"
     tube([(.03, d * 1.0, .17), (.05, d * .4, .2), (.1, .02, .15), (.13, -.2, .03), (.1, -.36, .02)], .018, mat("#b7607f", .6, sheen=.4))
 
 
@@ -137,7 +138,7 @@ def pad(w=1.35):
     d = w * 1300 / 1100
     for i in range(7):
         sheet(w, d, mat(PAPER, .85), .012, .012, i, (random.uniform(-.008, .008), d / 2, .012 + i * .014), (0, 0, random.uniform(-.012, .012)))
-    sheet(w, d, printed("pad.png"), .06, .01, 8, (0, d / 2, .118), (0, 0, .01))
+    sheet(w, d, printed("pad.png"), .06, .01, 8, (0, d / 2, .118), (0, 0, .01)).name = "request"
     box((0, d - .03, .08), (w * 1.02, .1, .19), mat("#2f5b4e", .85, sheen=.3), .02)
 
 
@@ -240,9 +241,8 @@ def person(coat="#b4552c", scarf="#efe1b8", hair="#35291f", bun=True, hat=None, 
         ], wool, .028, 8)
         for x, y, z in hands or [(-.5, .1, up + .16), (.5, .1, up + .16)]:
             ball((x, y + .03, z - .05), (.085, .095, .1), skin, 32)
-        # the hem and one seam down the back, so that it reads as a coat
+        # the hem, so that it reads as a coat
         lathe([(.37, up + .02), (.43, up - .01), (.44, up + .05), (.4, up + .1)], wool, squash=(1, .76))
-        tube([(0, -.235, up + .95), (0, -.262, up + .55), (0, -.3, up + .06)], .009, mat("#7a3a1e", .9))
         if pose == "stand":
             for x in (-.17, .17):
                 limbs([[((x, 0, .95), .19), ((x * 1.05, .02, .5), .15), ((x * 1.1, 0, .16), .125)]], cloth, .03, 6)
@@ -252,7 +252,9 @@ def person(coat="#b4552c", scarf="#efe1b8", hair="#35291f", bun=True, hat=None, 
             for x in (-1, 1):  # knees out to the sides, shins folded in front
                 limbs([[((x * .2, .05, .17), .2), ((x * .66, .3, .19), .17), ((x * .72, .38, .17), .155), ((-x * .02, .62, .12), .115)]], cloth, .03, 6)
         with Group("head", (0, .02, up + 1.12), look):
-            lathe([(.13, 0), (.26, .0), (.285, .08), (.26, .17), (.17, .2)], knit(scarf))
+            wrap = knit(scarf)  # one loose turn, higher at the nape, and an end hanging down the back
+            loop = [((math.cos(a) * .165, math.sin(a) * .15, .075 - math.sin(a) * .035 + .012 * math.sin(3 * a)), .072 + .012 * math.sin(2 * a + 1)) for a in (i * math.pi / 8 for i in range(17))]
+            limbs([loop, [((.1, -.2, .07), (.08, .05, .07)), ((.14, -.275, -.08), (.085, .035, .08)), ((.16, -.31, -.3), (.095, .032, .08))]], wrap, .02, 5)
             ball((0, .02, .42), (.26, .265, .295), skin)
             ball((0, .285, .4), (.032, .04, .035), skin, 24)
             for x in (-1, 1):

@@ -10,19 +10,19 @@ body { background: #555; word-break: keep-all; }
 .t { position: relative; overflow: hidden; font-family: H; color: #14201e; background: #fbf8ec; -webkit-text-stroke: 3px currentColor; }
 table { border-collapse: collapse; width: 100%; }
 b { font-weight: 400; display: block; }
-#schedule { width: 1500px; height: 1130px; padding: 36px 44px; }
-#schedule h1 { font-size: 108px; line-height: 1; font-weight: 400; margin-bottom: 12px; }
-#schedule table { table-layout: fixed; }
-#schedule td, #schedule th { border: 4px solid #75847f; height: 104px; font-size: 86px; text-align: center; font-weight: 400; line-height: 1; white-space: nowrap; }
-#schedule th { color: #2c4a44; font-size: 76px; }
-#schedule .post { font-size: 62px; line-height: .86; white-space: normal; }
-#schedule .g { background: #f6dc8c; }
-#ledger { width: 1280px; height: 800px; background: #fff; font-family: S; font-weight: 700; font-size: 56px; -webkit-text-stroke: 0; }
-#ledger .bar { background: #2c6a50; height: 86px; color: #fff; padding: 2px 28px; }
-#ledger td { border: 3px solid #b3c2b6; height: 119px; padding: 0 20px; white-space: nowrap; line-height: 1; }
-#ledger .n { text-align: right; font-variant-numeric: tabular-nums; }
-#ledger .h td { background: #dfe9e0; }
-#ledger .me td { background: #ffeeb0; }
+[id^=schedule] { width: 1500px; height: 1130px; padding: 36px 44px; }
+[id^=schedule] h1 { font-size: 108px; line-height: 1; font-weight: 400; margin-bottom: 12px; }
+[id^=schedule] table { table-layout: fixed; }
+[id^=schedule] td, [id^=schedule] th { border: 4px solid #75847f; height: 104px; font-size: 86px; text-align: center; font-weight: 400; line-height: 1; white-space: nowrap; }
+[id^=schedule] th { color: #2c4a44; font-size: 76px; }
+[id^=schedule] .post { font-size: 62px; line-height: .86; white-space: normal; }
+[id^=schedule] .g { background: #f6dc8c; }
+[id^=ledger] { width: 1280px; height: 800px; background: #fff; font-family: S; font-weight: 700; font-size: 56px; -webkit-text-stroke: 0; }
+[id^=ledger] .bar { background: #2c6a50; height: 86px; color: #fff; padding: 2px 28px; }
+[id^=ledger] td { border: 3px solid #b3c2b6; height: 119px; padding: 0 20px; white-space: nowrap; line-height: 1; }
+[id^=ledger] .n { text-align: right; font-variant-numeric: tabular-nums; }
+[id^=ledger] .h td { background: #dfe9e0; }
+[id^=ledger] .me td { background: #ffeeb0; }
 .slip { width: 900px; height: 1160px; padding: 80px 70px; background: #fdfaf0; }
 .slip h1 { font-weight: 400; font-size: 132px; line-height: 1; border-bottom: 5px solid #75847f; }
 .slip p { font-size: 118px; border-bottom: 4px solid #b9c3ba; padding: 24px 0 6px; line-height: 1; white-space: nowrap; }
@@ -43,4 +43,7 @@ html[lang=en] .slip p { font-size: 100px; }
 #signup .gone td:first-child { text-decoration: line-through; }
 #clubnote { width: 800px; height: 900px; padding: 70px; background: #f4e3b4; font-size: 128px; line-height: 1.02; }
 #map { width: 1100px; height: 820px; background: #e8e4c8; }
+/* the same papers from far off: titles, and lines where the words are */
+.far td, .far th, .far p { color: transparent !important; -webkit-text-stroke: 0 !important; background-image: linear-gradient(#8f9b95, #8f9b95) !important; background-repeat: no-repeat !important; background-position: 50% 55% !important; background-size: 58% 15% !important; }
+.far p { background-position: 0 60% !important; background-size: 74% 11% !important; }
 </style></head><body></body></html>

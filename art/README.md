@@ -19,10 +19,12 @@ Nothing is downloaded: wood, cloth, plaster and paper are made in `kit.py`.
 PLAYWRIGHT=path/to/node_modules node art/textures/shoot.mjs
 blender -b --factory-startup -P art/photos.py -- art/out        # the board in the room shows these
 blender -b --factory-startup -P art/room.py -- art/out frame=wide lang=ko
+blender -b --factory-startup -P art/room.py -- art/out frame=wide map=1   # outlines and paper corners
 python art/pack.py                                             # needs Pillow 11.3 or later
 ```
 
 `room.py`, `porch.py`, `club.py` and `small.py only=still` show papers, so they take `lang=en|ko`.
 Any scene also takes `samples=16 scale=.5` for a draft, `eye=x,y,z to=x,y,z lens=` for another
-camera, `exposure=`, and `paper.<name>.png=PATH` for other words on a paper. `room.py` takes
+camera, `exposure=`, and `paper.<name>.png=PATH` for other words on a paper. `part=.1,.2,.4,.7`
+renders only that part, left, top, right and bottom, to lay over an earlier picture. `room.py` takes
 `light=0,1,2` and `door=0..1`, from closed to open.

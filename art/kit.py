@@ -425,39 +425,6 @@ def start(sky=(1, .97, .9), strength=.5, clear=False):
     return s
 
 
-def outline(group, w, h):
-    """The convex outline of a group in the picture, in percent from the top left."""
-    from bpy_extras.object_utils import world_to_camera_view
-    s = bpy.context.scene
-    s.render.resolution_x, s.render.resolution_y = w, h
-    graph = bpy.context.evaluated_depsgraph_get()
-    pts = set()
-    for o in group.objects:
-        if o.type not in ("MESH", "CURVE") or o.get("quiet"):
-            continue
-        e = o.evaluated_get(graph)
-        d = e.to_mesh()
-        for v in d.vertices:
-            q = world_to_camera_view(s, s.camera, o.matrix_world @ v.co)
-            pts.add((round(min(max(q.x, 0), 1) * 100, 2), round(min(max(1 - q.y, 0), 1) * 100, 2)))
-        e.to_mesh_clear()
-    pts = sorted(pts)
-
-    def half(seq):
-        out = []
-        for p in seq:
-            while len(out) > 1 and (out[-1][0] - out[-2][0]) * (p[1] - out[-2][1]) - (out[-1][1] - out[-2][1]) * (p[0] - out[-2][0]) <= 0:
-                out.pop()
-            out.append(p)
-        return out[:-1]
-    hull = half(pts) + half(pts[::-1])
-    keep = [hull[0]]
-    for p in hull[1:]:
-        if math.dist(p, keep[-1]) > .9:
-            keep.append(p)
-    return keep
-
-
 def shoot(name, w, h, samples=None, exposure=0, look="AgX - Medium High Contrast"):
     s = bpy.context.scene
     q = float(OPT.get("scale", 1))
@@ -478,6 +445,9 @@ def shoot(name, w, h, samples=None, exposure=0, look="AgX - Medium High Contrast
     s.view_settings.look = look
     s.view_settings.exposure = float(OPT.get("exposure", exposure))
     s.render.resolution_x, s.render.resolution_y = int(w * q), int(h * q)
+    if "part" in OPT:  # part=left,top,right,bottom from 0 to 1: draw only that, to lay over an earlier picture
+        r, (left, top, right, bottom) = s.render, map(float, OPT["part"].split(","))
+        r.use_border, r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = True, left, right, 1 - bottom, 1 - top
     s.render.image_settings.file_format = "PNG"
     s.render.image_settings.color_mode = "RGBA" if s.render.film_transparent else "RGB"
     OUT.mkdir(parents=True, exist_ok=True)

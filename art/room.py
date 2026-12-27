@@ -1,6 +1,7 @@
 """The front desk, seen from the visitor's chair. One room, two framings, three lights.
   blender -b --factory-startup -P art/room.py -- art/out frame=wide light=0,1,2
-Writes room-<frame>-<lang>-<light>.png and room-<frame>.json, the outline of every tool in percent.
+Writes room-<frame>-<lang>-<light>.png, or with map=1 only what the page needs to know about the
+picture: a cut-out of every tool, and where the papers and the screen lie, in percent.
 
 For a film, import build() and move the camera: build(frame, light, door) makes the room and takes
 no picture. light is a step or a dict like those in LIGHTS, door is 0 (shut) to 1 (as it stands).
@@ -29,12 +30,12 @@ FRAMES = {
         lamp=(-.95, 1.55, 0), shelf=(7.75, 2.45), vase=(7.15, 1.0, 0), cup=(2.95, .6, 0),
     ),
     "tall": dict(
-        px=(1125, 1720), eye=(0, -12.5, 6.5), across=7.8, middle=1.07,
+        px=(1125, 1750), eye=(0, -12.5, 6.5), across=7.8, middle=1.17,
         door=dict(x=-2.12, w=2.7, top=4.35),
-        schedule=((1.72, WALL - .05, 3.3), 0, .82), board=((1.72, WALL - .08, 1.4), 0, .7),
+        schedule=((1.72, WALL - .05, 3.52), 0, .74), board=((1.72, WALL - .08, 1.42), 0, .65),
         guestbook=((-1.42, -2.55, 0), .06, .9), binder=((-.42, .1, 0), -.03, .84), ledger=((1.85, .55, 0), -.05, .84),
         pad=((.66, -2.75, 0), -.06, .88), seal=((1.76, -2.7, 0), 0, .84), tin=(2.12, -1.72, 0), pencil=((.18, -2.55, .13), .2),
-        lamp=None, shelf=None, vase=None, cup=(-2.75, -.45, 0),
+        lamp=None, shelf=None, vase=None, cup=None,
     ),
 }
 
@@ -237,8 +238,9 @@ def build(frame, step=0, door=1.0):
     if f["vase"]:
         with Group("vase", f["vase"], size=1.05):
             vase(3)
-    with Group("cup", f["cup"], size=1.0):
-        cup("#e9ece2")
+    if f["cup"]:
+        with Group("cup", f["cup"], size=1.0):
+            cup("#e9ece2")
     if light["sun"]:
         sun(*light["sun"], .012)
     sun(*light["out"], .5)
@@ -251,23 +253,41 @@ def build(frame, step=0, door=1.0):
     return tools
 
 
-def outlines(frame, tools):
-    """Where each tool and the open door are in the picture, for the page's buttons."""
+SURFACES = {"screen": "ledger", "week": "schedule", "slip": "binder", "pagel": "guestbook", "pager": "guestbook", "request": "pad"}
+
+
+def chart(frame, tools):
+    """For the page's buttons and for what it writes over the papers: each tool cut out on its
+    own, the corners of each paper (top left, top right, bottom right, bottom left), the door."""
     from bpy_extras.object_utils import world_to_camera_view
     f = FRAMES[frame]
     d, s = f["door"], bpy.context.scene
-    marks = {name: outline(group, *f["px"]) for name, group in tools.items()}
-    corners = [(d["x"] + sx * d["w"] / 2, WALL, z) for sx in (-1, 1) for z in (-.1, d["top"])]
-    seen = [world_to_camera_view(s, s.camera, Vector(p)) for p in corners]
-    marks["door"] = [(round(v.x * 100, 2), round((1 - v.y) * 100, 2)) for v in seen]
-    return marks
+    s.render.resolution_x, s.render.resolution_y = f["px"]
+    bpy.context.view_layer.update()  # so that the camera is where it was put
+
+    def seen(points):
+        return [(round(v.x * 100, 3), round((1 - v.y) * 100, 3)) for v in (world_to_camera_view(s, s.camera, Vector(p)) for p in points)]
+    where = {"door": seen([(d["x"] + sx * d["w"] / 2, WALL, z) for sx, z in ((-1, d["top"]), (1, d["top"]), (1, -.1), (-1, -.1))])}
+    for name in SURFACES:
+        o = bpy.data.objects[name]
+        v = [p.co for p in o.data.vertices]
+        ends = [max(v, key=lambda c, a=a, b=b: a * c.x + b * c.y) for a, b in ((-1, 1), (1, 1), (1, -1), (-1, -1))]
+        where[name] = seen([o.matrix_world @ c for c in ends])
+    (OUT / f"room-{frame}.json").write_text(json.dumps(where))
+    s.render.film_transparent = True
+    for name, group in tools.items():
+        mine = set(group.objects)
+        for o in bpy.data.objects:
+            o.hide_render = o not in mine and o.type != "LIGHT"
+        OPT["samples"], OPT["scale"] = 4, 1200 / f["px"][0]
+        shoot(f"cut-{frame}-{name}", *f["px"])
 
 
 if __name__ == "__main__":
     frame = OPT.get("frame", "wide")
-    for step in map(int, OPT.get("light", "0,1,2").split(",")):
-        tools = build(frame, step, float(OPT.get("door", 1)))
-        if "eye" not in OPT:
-            OUT.mkdir(parents=True, exist_ok=True)
-            (OUT / f"room-{frame}.json").write_text(json.dumps(outlines(frame, tools)))
-        shoot(f"room-{frame}-{LANG}-{step}", *FRAMES[frame]["px"], 160, LIGHTS[step]["exposure"])
+    if "map" in OPT:
+        chart(frame, build(frame))
+    else:
+        for step in map(int, OPT.get("light", "0,1,2").split(",")):
+            build(frame, step, float(OPT.get("door", 1)))
+            shoot(f"room-{frame}-{LANG}-{step}", *FRAMES[frame]["px"], 160, LIGHTS[step]["exposure"])
