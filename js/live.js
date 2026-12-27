@@ -95,9 +95,9 @@ export function hazy(state) {
   }));
 }
 
-/** The middle of the pad's sheet, in percent of the picture: where the pencil line starts. */
+/** The middle of the top edge of the pad's sheet, in percent of the picture: where the pencil line starts. */
 export function padSpot(frame) {
-  const corners = PAPERS[frame].request;
-  return [0, 1].map((i) => corners.reduce((sum, corner) => sum + corner[i], 0) / 4);
+  const [left, right] = PAPERS[frame].request;
+  return [0, 1].map((i) => (left[i] + right[i]) / 2);
 }
 export { ROOM };

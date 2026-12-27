@@ -148,13 +148,14 @@ class DeskApp {
       ...["schedule", "board", "guestbook", "binder", "ledger"].map((id) => thing(id, () => this.openTool(id))),
       thing("pad", () => { $("#pad").scrollIntoView({ behavior: calm() ? "auto" : "smooth", block: "center" }); $("#say").focus({ preventScroll: true }); }),
       h("div", { class: "trace", id: "trace", "aria-hidden": "true" }));
-    $("#thing-door").before(h("div", { class: "live", id: "live", "aria-hidden": "true" }));
+    $("#thing-door").before(h("div", { class: "live", id: "live-papers", "aria-hidden": "true" }));
     this.passTime();
   }
 
   /**
    * The morning moves one step for each tool opened and each errand crossed off, and for
-   * nothing else. The later lights are the same picture, laid over the first.
+   * nothing else. The later lights are the same picture, laid over the first. Each is laid
+   * on whole: half of one would leave two suns in the door.
    */
   passTime() {
     const { log, done } = this.desk.state;
@@ -162,12 +163,12 @@ class DeskApp {
     const now = Math.min(2, steps * 0.4);
     $("#desk-view").style.setProperty("--hour", now);
     for (const nth of [1, 2]) {
-      const show = Math.max(0, Math.min(1, now - nth + 1));
+      const show = Math.round(now) >= nth ? 1 : 0;
       let layer = $(`#scene .light-${nth}`);
       if (!layer && !show) continue;
       if (!layer) {
         layer = lights(nth, settings.lang);
-        $("#live").before(layer);
+        $("#live-papers").before(layer);
       }
       const image = layer.querySelector("img");
       image.decode().then(() => { layer.style.opacity = show; }, () => { /* The earlier light stays. */ });
@@ -193,7 +194,7 @@ class DeskApp {
 
   /** The papers in the picture say what the tools say now. */
   writeOver() {
-    $("#live").replaceChildren(...live(this.desk.state, (value) => this.l(value)), ...hazy(this.desk.state));
+    $("#live-papers").replaceChildren(...live(this.desk.state, (value) => this.l(value)), ...hazy(this.desk.state));
   }
 
   /** Pencil marks: a line from the pad to each tool, numbered in the order it was opened. */
@@ -202,7 +203,7 @@ class DeskApp {
     const layer = $("#trace");
     const box = layer.getBoundingClientRect();
     if (!stops.length || !box.width) { layer.replaceChildren(); return; }
-    // The line starts on the pad's sheet. It ends beside a tool, never on what is written there.
+    // The line starts at the top edge of the pad's sheet, above the writing. It ends beside a tool, never on what is written there.
     const [padX, padY] = padSpot(innerWidth <= 640 ? "tall" : "wide");
     const beside = (id) => {
       const place = $(`#thing-${id}`).getBoundingClientRect();
