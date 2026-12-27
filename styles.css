@@ -114,11 +114,21 @@ label { display: grid; gap: 6px; }
 .thing { position: absolute; inset: var(--wide); width: var(--wide-w); height: var(--wide-h); min-width: 44px; min-height: 44px; padding: 0; border: 0; background: none; border-radius: 8px; }
 .lit { position: absolute; inset: 0; opacity: 0; transition: opacity .18s; }
 .lit svg { width: 100%; height: 100%; overflow: visible; }
-.lit polygon { fill: rgb(255 240 190 / .07); stroke: #fff6da; stroke-width: 4; stroke-linejoin: round; filter: drop-shadow(0 0 8px rgb(255 226 150 / .95)); }
+.lit path { fill: rgb(255 240 190 / .07); stroke: #fff6da; stroke-width: 3.5; stroke-linejoin: round; filter: drop-shadow(0 0 8px rgb(255 226 150 / .95)); }
 .thing:hover .lit, .thing:focus-visible .lit, .thing.lifted .lit { opacity: 1; }
 .picture .narrow { display: none; }
-.tag { position: absolute; left: 50%; top: calc(100% + 5px); translate: -50% 0; width: max-content; max-width: 12em; padding: 1px 9px 2px; background: var(--paper); color: var(--ink); border-radius: 6px; font-size: .84rem; font-weight: 600; line-height: 1.4; box-shadow: 0 1px 2px rgb(40 24 8 / .35), 0 4px 8px -4px rgb(40 24 8 / .4); }
-.thing:hover .tag, .thing.lifted .tag { background: var(--light); }
+/* what has changed on the papers in the picture since it was made */
+.live { position: absolute; inset: 0; pointer-events: none; }
+.live svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.live text { font-family: var(--sans); font-weight: 600; fill: #22302c; }
+.live .pen { font-family: var(--hand); font-weight: 400; stroke: currentColor; stroke-width: 2; }
+.live .title { fill: #fff; }
+.live .marker { mix-blend-mode: multiply; }
+.haze { position: absolute; inset: 0; backdrop-filter: blur(clamp(2px, .35vw, 7px)); }
+.tag { position: absolute; z-index: 2; left: 50%; top: calc(100% + 5px); translate: -50% 0; width: max-content; max-width: 12em; padding: 1px 9px 2px; background: var(--paper); color: var(--ink); border-radius: 6px; font-size: .84rem; font-weight: 600; line-height: 1.4; box-shadow: 0 1px 2px rgb(40 24 8 / .35), 0 4px 8px -4px rgb(40 24 8 / .4); }
+/* the two things the next errand needs are plain to see; the others say their names quietly */
+.thing:not(.wanted) .tag { background: rgb(255 253 246 / .56); box-shadow: none; font-weight: 400; }
+.thing.thing:hover .tag, .thing.thing:focus-visible .tag, .thing.lifted.lifted .tag { background: var(--light); }
 /* the way out has its plate over the door */
 .thing-door .tag { top: auto; bottom: calc(100% + 1.1cqw); left: 34%; }
 .thing-door .tag::after { content: " →"; }
@@ -255,8 +265,8 @@ html[lang="en"] .print-text { font-size: 27px; letter-spacing: .5px; }
 table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
 
 /* the one screen in the room */
-.sheet[data-tool="ledger"] { background: linear-gradient(#ebe5d5, var(--shell)); border-radius: 28px; padding-bottom: 40px; }
-.sheet[data-tool="ledger"]::after { content: ""; position: absolute; right: 32px; bottom: 16px; width: 10px; height: 10px; border-radius: 50%; background: #5fae7d; box-shadow: 0 0 8px #7fd3a0; }
+.sheet[data-tool="ledger"] { background: linear-gradient(#ebe5d5, var(--shell)); border-radius: 28px; }
+.is-ledger::after { content: ""; display: block; margin: 14px 10px 0 auto; width: 10px; height: 10px; border-radius: 50%; background: #5fae7d; box-shadow: 0 0 8px #7fd3a0; }
 .is-ledger .help { color: var(--ink-soft); }
 .is-ledger .scroll { background: #fff; border: 12px solid #2c322f; border-radius: 14px; box-shadow: inset 0 0 0 1px #000, 0 1px 0 #fff; }
 .ledger { background: #fff; font-size: 1.12rem; }
@@ -265,7 +275,7 @@ table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nu
 .ledger thead th { background: #2c6a50; color: #fff; font-weight: 600; border-color: #2c6a50 #4b8168; }
 .ledger .letters td, .ledger .rownum { background: #eef2ec; color: var(--ink-soft); text-align: center; height: 30px; padding: 2px 8px; font-size: .85rem; }
 .ledger .num { text-align: right; }
-.ledger td.num:last-child { font-weight: 600; font-size: 1.24rem; }
+.ledger td.num:last-child { font-weight: 600; font-size: 1.24rem; text-align: center; min-width: 62px; }
 .ledger td input { border-color: transparent; text-align: right; padding: 4px 6px; min-width: 60px; min-height: 44px; background: transparent; }
 .ledger td input:hover { border-color: #84908a; }
 .ledger td input:focus { border-color: var(--focus); background: #fff; }
@@ -308,11 +318,14 @@ table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nu
 
 /* the week on the wall, under its wooden strip */
 /* an open tool says when it goes on below */
-.more-below { display: none; position: sticky; bottom: -24px; z-index: 5; width: calc(100% + 48px); margin: 0 -24px -24px; min-height: 72px; padding: 24px 0 10px; border: 0; background: linear-gradient(transparent, rgb(40 24 8 / .34)); }
-.more-below span { padding: 4px 14px; border-radius: 999px; background: var(--paper); color: var(--ink); box-shadow: var(--rest); font-size: var(--little); font-weight: 600; }
-.goes-on .more-below { display: block; }
+.more-below { position: sticky; bottom: -24px; z-index: 5; display: block; visibility: hidden; width: calc(100% + 48px); margin: 0 -24px -24px; min-height: 40px; padding: 6px 0; border: 0; border-top: 1px solid rgb(62 38 14 / .22); background: var(--paper); color: var(--ink); font-size: var(--little); font-weight: 600; box-shadow: 0 -8px 12px -8px rgb(40 24 8 / .4); }
+.goes-on .more-below { visibility: visible; }
+/* a place that is pointed at comes clear of the head of the tool and of that strip */
+.sheet [data-place] { scroll-margin: calc(var(--head, 80px) + 56px) 0 60px; }
 .sheet[data-tool="schedule"] .sheet-head { padding-top: 40px; background: url("pictures/swatch-wood-dark.avif") 0 0 / auto 26px repeat-x, var(--paper); }
-.week { min-width: 528px; table-layout: fixed; border: 2px solid #87938c; background: #fff; }
+.is-schedule .scroll { overflow: visible; }
+.week thead th { position: sticky; top: var(--head, 0); z-index: 3; box-shadow: 0 1.5px 0 #a7b0a8, 0 -1.5px 0 #87938c; }
+.week { table-layout: fixed; border: 2px solid #87938c; background: #fff; }
 .week th { font-weight: 600; text-align: center; padding: 8px 4px; font-size: var(--little); line-height: 1.25; border: 1.5px solid #a7b0a8; background: #f1f0e4; }
 .week tbody th { font-weight: 400; }
 .week tbody th .hand { font-size: 1.5rem; white-space: nowrap; }
@@ -366,7 +379,7 @@ table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nu
 .circled { position: relative; }
 .circled::after { content: ""; position: absolute; inset: -6px -8px; border: 4px solid var(--focus); border-radius: 48% 52% 46% 54% / 58% 46% 54% 42%; pointer-events: none; z-index: 2; }
 li.circled::after, section.circled::after, .slip.circled::after { border-radius: 18px 26px 16px 30px / 24px 16px 28px 18px; inset: -5px; }
-.is-ledger .circled::after { inset: 2px; }
+.is-ledger .circled::after { inset: 5px 3px; border-width: 3px; }
 .circled.just-now::after { animation: drawn .5s ease-out; }
 @keyframes drawn { from { opacity: 0; scale: 1.25; rotate: -3deg; } }
 
@@ -412,24 +425,28 @@ dialog h2 { font-size: var(--big); }
 .ending { position: relative; --hour: 2; }
 .porch { position: relative; }
 .porch img { aspect-ratio: 2400 / 1100; mask-image: linear-gradient(#000 88%, transparent); }
-.end-hello { position: absolute; top: clamp(20px, 3.4vw, 76px); left: 41%; right: 3%; }
+.end-hello { position: absolute; top: clamp(20px, 3.4vw, 76px); left: 45.5%; right: 3%; }
 .end-hello h1 { font-size: var(--huge); line-height: 1.12; letter-spacing: -.025em; }
 .end-intro { margin-top: 8px; font-size: clamp(1rem, 1.4vw, 1.4rem); }
-.end-words { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 32px 72px; align-items: start; max-width: 1200px; margin: -56px auto 0; padding: 0 32px 96px; }
+.end-words { display: grid; gap: 28px; max-width: 1200px; margin: -56px auto 0; padding: 0 32px 88px; }
 /* what this visitor did, on one slip */
-.day-note { position: relative; padding: 32px 36px 28px; background: #fffaea; box-shadow: var(--stack); border-radius: 4px; rotate: -.7deg; }
-.day-note h2 { font-size: 2.7rem; line-height: 1.1; border-bottom: 2px solid #cdbf9f; padding-bottom: 8px; }
-.day-note dl div { display: grid; grid-template-columns: 8.4em minmax(0, 1fr); gap: 4px 16px; align-items: baseline; padding: 12px 0 8px; border-bottom: 1.5px solid #e4d8b9; }
-.day-note dl div:last-child { border: 0; }
-.day-note dt { font-size: var(--little); color: var(--ink-soft); }
+.day-note { position: relative; padding: 32px 40px 28px; background: #fffaea; box-shadow: var(--stack); border-radius: 4px; rotate: -.4deg; }
+.day-note header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 24px; border-bottom: 2px solid #cdbf9f; padding-bottom: 8px; }
+.day-note h2 { font-size: 2.7rem; line-height: 1.1; }
+.day-parts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 56px; }
+.day-note dl > div { padding: 14px 0 10px; }
+.day-note dl > div + div { border-top: 1.5px solid #e4d8b9; }
+.day-note dt { margin-bottom: 4px; font-size: var(--little); color: var(--ink-soft); }
 .day-note dd { margin: 0; font-size: 1.62rem; line-height: 1.18; display: grid; gap: 6px; }
-.day-note dl div { position: relative; }
-.day-note div:has(> dd > .print-holder) { min-height: 92px; padding-right: 96px; }
-.day-note .print-holder { position: absolute; right: 0; top: 4px; width: 84px; height: 84px; rotate: 7deg; }
-.closing { display: grid; gap: 16px; padding-top: 96px; }
-.name-it { font-weight: 600; font-size: clamp(2.2rem, 4.3vw, 3.9rem); line-height: 1.06; letter-spacing: -.035em; }
-.ideas { font-size: 1.24rem; line-height: 1.5; }
-.closing .row { margin-top: 8px; }
+.sealed-line { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; align-items: center; }
+.sealed-line .print-holder { width: 44px; height: 44px; rotate: -5deg; }
+.sealed-line:nth-child(even) .print-holder { rotate: 6deg; }
+/* what it was about, on another sheet */
+.closing { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px 56px; align-items: center; padding: 32px 40px; background: var(--paper); box-shadow: var(--stack); border-radius: 4px; }
+.name-it { font-weight: 600; font-size: clamp(2.2rem, 3.9vw, 3.4rem); line-height: 1.06; letter-spacing: -.035em; }
+.ideas { font-size: 1.16rem; line-height: 1.5; }
+.measured { margin-top: 12px; color: var(--ink-soft); }
+.closing .row { margin-top: 24px; }
 
 .foot { position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 32px; padding: 16px clamp(16px, 3vw, 48px) 24px; background: var(--ground); font-size: var(--little); }
 /* the front edge of the desk */
@@ -466,16 +483,26 @@ html[lang="en"] [data-lang="ko"], html[lang="ko"] [data-lang="en"] { display: no
 @media (max-width: 1179px) {
   .hello { position: static; padding: 12px clamp(16px, 3vw, 48px) 20px; background: var(--ground); }
 }
+@media (max-width: 1160px) {
+  .week th { padding: 6px 1px; font-size: .7rem; letter-spacing: -.02em; hyphens: auto; }
+  .week tbody th { padding: 4px 2px; }
+  .week tbody th .hand { font-size: 1.12rem; }
+  .week .day-tag { font-size: .68rem; }
+  .week select { font-size: 1.16rem; padding: 2px 0; }
+  .away-mark .hand { font-size: 1.12rem; }
+  .away-mark b { font-size: .74rem; }
+}
 @media (max-width: 1100px) {
   .errands li { grid-template-columns: minmax(0, 1fr); }
   .errand-acts { padding-left: 40px; }
 }
 @media (max-width: 899px) {
-  .end-words { grid-template-columns: minmax(0, 1fr); }
-  .closing { padding-top: 16px; }
+  .day-parts, .closing { grid-template-columns: minmax(0, 1fr); }
+  .day-parts dl + dl { border-top: 1.5px solid #e4d8b9; }
   .surface { grid-template-columns: minmax(0, 1fr); gap: 28px; margin-top: -10px; padding: 0 24px 40px; }
   .sheet { position: fixed; inset: auto 0 0; top: auto; z-index: 30; max-height: 86vh; max-height: 86dvh; border-radius: 20px 20px 0 0; box-shadow: 0 -10px 48px rgb(30 18 6 / .6); padding: 0 16px 28px; }
   .sheet-head { margin: 0 -16px; padding: 14px 16px 10px; }
+  .more-below { width: calc(100% + 32px); margin: 0 -16px -28px; bottom: -28px; }
   .assistant-panels { grid-template-columns: 1fr; }
 }
 @media (min-width: 641px) and (max-width: 899px) {
@@ -487,10 +514,10 @@ html[lang="en"] [data-lang="ko"], html[lang="ko"] [data-lang="en"] { display: no
   .top { padding: 0 20px; }
   .top nav { gap: 4px 14px; font-size: .95rem; }
   .top .motto { display: none; }
-  .hello { position: absolute; left: 0; right: 0; top: 6px; padding: 0 20px; background: none; }
+  .hello { position: absolute; left: 0; right: 0; top: 14px; padding: 0 20px; background: none; }
   .hello h1 { font-size: 2.12rem; }
   .hello p { font-size: .94rem; line-height: 1.36; margin-top: 4px; }
-  .picture { aspect-ratio: 1125 / 1720; }
+  .picture { aspect-ratio: 1125 / 1750; }
   .picture .wide { display: none; }
   .picture .narrow { display: block; }
   .thing { inset: var(--tall); width: var(--tall-w); height: var(--tall-h); }
@@ -501,7 +528,7 @@ html[lang="en"] [data-lang="ko"], html[lang="ko"] [data-lang="en"] { display: no
   .surface { margin-top: -18px; padding: 0 12px 32px; }
   .next { padding-top: 0 !important; }
   .next .errand-text { padding-block: 6px; }
-  .paper:not(.sheet) { padding: 16px 18px; }
+  .paper:not(.sheet) { padding: 12px 18px 16px; }
   .next .errand-text { font-size: 1.18rem; }
   .errands li:not(.next) .errand-acts { padding-bottom: 8px; }
   .hand-path { margin-left: 0; }
@@ -511,22 +538,20 @@ html[lang="en"] [data-lang="ko"], html[lang="ko"] [data-lang="en"] { display: no
   .seal-box, .print-holder { width: 104px; height: 104px; }
   .seal-acts .button.seal { padding: 10px 16px 10px 58px; font-size: 1.05rem; }
   .slip-paper dl div { grid-template-columns: 4em 1fr; }
-  .week { min-width: 0; }
-  .week th { padding: 6px 1px; font-size: .7rem; letter-spacing: -.02em; hyphens: auto; }
-  .week tbody th { padding: 4px 2px; }
-  .week tbody th .hand { font-size: 1.12rem; }
-  .week .day-tag { font-size: .68rem; }
-  .week select { font-size: 1.16rem; padding: 2px 0; }
-  .away-mark .hand { font-size: 1.12rem; }
-  .away-mark b { font-size: .74rem; }
-  .more-below { width: calc(100% + 32px); margin: 0 -16px -28px; bottom: -28px; }
   .stamp { width: 34px; left: 13px; }
   .receipt { padding: 12px 14px; }
   .sheet[data-tool="ledger"] { border-radius: 24px 24px 0 0; }
   .is-ledger .scroll { border-width: 8px; }
   .ledger { font-size: 1rem; }
-  .ledger th, .ledger td { padding: 4px 6px; height: 50px; }
-  .ledger td input { min-width: 44px; }
+  .ledger th, .ledger td { padding: 4px 5px; height: 50px; }
+  .ledger .rownum, .ledger .letters td { padding-inline: 4px; }
+  .ledger td:nth-child(3) { font-size: .92rem; line-height: 1.25; }
+  .ledger td.num { padding-inline: 0; }
+  .ledger td input { min-width: 42px; padding-inline: 2px; text-align: center; }
+  .ledger td.num:last-child { min-width: 50px; }
+  .name-it { font-size: 1.94rem; }
+  .closing .row { gap: 8px; }
+  .closing .button { padding-inline: 16px; }
   .slips { grid-template-columns: 1fr; padding-inline: 14px; }
   .tabs { padding: 0 6px; }
   .tab { padding: 8px 12px; }
@@ -544,11 +569,9 @@ html[lang="en"] [data-lang="ko"], html[lang="ko"] [data-lang="en"] { display: no
   :lang(ko) .hello h1 { font-size: 1.66rem; line-height: 1.3; }
   :lang(ko) .end-hello h1 { font-size: 1.5rem; line-height: 1.34; }
   .end-words { margin-top: -28px; padding: 0 14px 64px; }
-  .day-note { padding: 24px 18px 20px; }
+  .day-note, .closing { padding: 24px 18px 20px; }
   .day-note h2 { font-size: 2.1rem; }
-  .day-note dl div { grid-template-columns: minmax(0, 1fr); }
   .day-note dd { font-size: 1.5rem; }
-  .closing { padding-inline: 6px; }
   .reading .hero { padding: 0; }
   .reading main { padding: 8px 20px 72px; }
   .reading ol.four { grid-template-columns: 1fr; gap: 20px; }

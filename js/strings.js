@@ -120,6 +120,7 @@ export const S = {
   // ending
   endTitle: t("You sit down. The kettle can wait too.", "곁에 앉으셨습니다. 주전자도 조금 기다려도 됩니다."),
   endIntro: t("Behind you, everything is in its place.", "등 뒤에는 모두 제자리에 있습니다."),
+  ledgerName: t("Leave ledger", "연차 장부"),
   endNote: t("What you did this morning", "오늘 아침에 하신 일"),
   moreBelow: t("More below ↓", "아래에 더 있습니다 ↓"),
   endName: t("Re-place, not replace.", "대신하지 않고, 제자리에."),

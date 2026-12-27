@@ -28,10 +28,10 @@ function make({ file, size, tall, sizes = "", alt = "", plain = file }, classNam
 export const picture = (one, className = "") => make(one, `render ${className}`.trim());
 
 /** The room again, a little later in the morning. The papers in it are written in one language. */
-export const lights = (nth, lang) => make({ file: `room-wide-${lang}-${nth}`, plain: `room-wide-${lang}-0`, size: [2400, 1100], tall: { file: `room-tall-${lang}-${nth}`, size: [1125, 1720] }, sizes: "100vw" }, `light light-${nth}`);
+export const lights = (nth, lang) => make({ file: `room-wide-${lang}-${nth}`, plain: `room-wide-${lang}-0`, size: [2400, 1100], tall: { file: `room-tall-${lang}-${nth}`, size: [1125, 1750] }, sizes: "100vw" }, `light light-${nth}`);
 
 /** The outline of one thing in the room. It lights up when it is pointed at or open. */
-export const lit = ({ points }) => `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><polygon points="${points}" vector-effect="non-scaling-stroke"/></svg>`;
+export const lit = ({ line }) => `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="${line}" vector-effect="non-scaling-stroke"/></svg>`;
 
 export const SEAL = { file: "seal", size: [96, 262] };
 /** The porch at the end: two people with tea, and the desk seen through the open door. */

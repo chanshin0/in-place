@@ -11,7 +11,7 @@ import { errandFor } from "./colleague.js";
 import { Sheets } from "./sheets.js";
 import { endingLines, whatWasDone } from "./ending.js";
 import { lights, porch, PHOTOS, SEAL, picture, lit, print } from "./art.js";
-import { ROOM } from "./room-map.js";
+import { ROOM, live, hazy, padSpot } from "./live.js";
 
 const $ = (selector) => document.querySelector(selector);
 const MOST_ANSWERS = 8;
@@ -94,6 +94,7 @@ class DeskApp {
     if (["open", "errand", "sealed"].includes(event.type)) this.passTime();
     if (event.type === "change") {
       this.askAgain();
+      this.writeOver();
       this.drawAnswers();
       this.drawSheet();
       this.drawMemo();
@@ -104,7 +105,7 @@ class DeskApp {
       this.askAgain();
       this.drawAll();
     }
-    if (event.type === "errand") this.drawMemo();
+    if (event.type === "errand") { this.drawMemo(); this.labelScene(); }
     if (event.type === "reset") { sessionStorage.removeItem(LAST_KEY); location.reload(); }
   }
 
@@ -147,6 +148,7 @@ class DeskApp {
       ...["schedule", "board", "guestbook", "binder", "ledger"].map((id) => thing(id, () => this.openTool(id))),
       thing("pad", () => { $("#pad").scrollIntoView({ behavior: calm() ? "auto" : "smooth", block: "center" }); $("#say").focus({ preventScroll: true }); }),
       h("div", { class: "trace", id: "trace", "aria-hidden": "true" }));
+    $("#thing-door").before(h("div", { class: "live", id: "live", "aria-hidden": "true" }));
     this.passTime();
   }
 
@@ -165,7 +167,7 @@ class DeskApp {
       if (!layer && !show) continue;
       if (!layer) {
         layer = lights(nth, settings.lang);
-        $("#scene .picture").insertBefore(layer, $("#thing-door"));
+        $("#live").before(layer);
       }
       const image = layer.querySelector("img");
       image.decode().then(() => { layer.style.opacity = show; }, () => { /* The earlier light stays. */ });
@@ -173,16 +175,25 @@ class DeskApp {
   }
 
   labelScene() {
+    this.writeOver();
+    const next = ERRANDS.find((errand) => !this.desk.state.done[errand.id]);
     $("#scene").setAttribute("aria-label", this.l(S.sceneLabel));
     for (const id of Object.keys(TOOLS)) {
       const thing = $(`#thing-${id}`);
       thing.querySelector(".tag").textContent = this.l(TOOLS[id].name);
       thing.setAttribute("aria-expanded", String(this.view.tool === id));
       thing.classList.toggle("lifted", this.view.tool === id);
+      thing.classList.toggle("wanted", next?.tools[0] === id);
     }
     $("#thing-door .tag").textContent = this.l(S.go);
     $("#thing-door").title = this.l(S.waiting);
     $("#thing-pad .tag").textContent = this.l(S.colleague);
+    $("#thing-pad").classList.add("wanted");
+  }
+
+  /** The papers in the picture say what the tools say now. */
+  writeOver() {
+    $("#live").replaceChildren(...live(this.desk.state, (value) => this.l(value)), ...hazy(this.desk.state));
   }
 
   /** Pencil marks: a line from the pad to each tool, numbered in the order it was opened. */
@@ -191,11 +202,17 @@ class DeskApp {
     const layer = $("#trace");
     const box = layer.getBoundingClientRect();
     if (!stops.length || !box.width) { layer.replaceChildren(); return; }
-    const middle = (id, up = 0.45) => {
+    // The line starts on the pad's sheet. It ends beside a tool, never on what is written there.
+    const [padX, padY] = padSpot(innerWidth <= 640 ? "tall" : "wide");
+    const beside = (id) => {
       const place = $(`#thing-${id}`).getBoundingClientRect();
-      return [place.left - box.left + place.width / 2, place.top - box.top + place.height * up];
+      const [left, right] = [place.left - box.left, place.right - box.left];
+      const phone = innerWidth <= 640; // there the free wall and desk are to the left of the tools
+      const room = phone ? 18 : 24;
+      const onLeft = phone ? left > room * 2 : right + room * 2 >= box.width;
+      return [onLeft ? left - room : right + room, place.top - box.top + place.height * 0.3];
     };
-    const points = [middle("pad", 0.35), ...stops.map((stop) => middle(stop.tool))];
+    const points = [[padX * box.width / 100, padY * box.height / 100], ...stops.map((stop) => beside(stop.tool))];
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("viewBox", `0 0 ${box.width} ${box.height}`);
     const marks = [];
@@ -211,7 +228,7 @@ class DeskApp {
       const { tool } = stops[i];
       const nth = seen[tool] || 0;
       seen[tool] = nth + 1;
-      marks.push(h("span", { class: "mark", style: `left:${x + nth * 30}px;top:${y}px` }, String(i + 1)));
+      marks.push(h("span", { class: "mark", style: `left:${x}px;top:${y + nth * 30}px` }, String(i + 1)));
     });
     layer.replaceChildren(svg, ...marks);
   }
@@ -668,6 +685,7 @@ class DeskApp {
       h("div", { class: `sheet-body is-${tool}` }, this.sheets.draw(tool)),
       h("button", { type: "button", class: "more-below", tabindex: -1, "aria-hidden": "true", onclick: () => $("#sheet").scrollBy({ top: innerHeight * 0.5, behavior: calm() ? "auto" : "smooth" }) }, h("span", {}, this.l(S.moreBelow))));
     this.hintMore();
+    $("#sheet").style.setProperty("--head", `${$("#sheet .sheet-head").offsetHeight}px`);
     if (this.view.place) this.circle(this.placeElement(tool, this.view.place), false);
   }
 
@@ -730,21 +748,24 @@ class DeskApp {
         h("div", { class: "end-hello" }, h("h1", { tabindex: "-1" }, this.l(S.endTitle)), h("p", { class: "end-intro" }, this.l(S.endIntro))),
         this.dayNote(),
         h("div", { class: "closing" },
-          h("p", { class: "name-it" }, this.l(S.endName)),
-          h("p", { class: "ideas" }, endingLines(this.desk.state).map((line) => `${this.l(line.place)} `)),
-          h("p", { class: "measured" }, this.l(S.endMeasured)),
-          h("div", { class: "row" },
-            h("a", { class: "button strong", href: "why.html" }, this.l(S.why)),
-            h("button", { type: "button", class: "button", onclick: () => this.comeBack() }, this.l(S.endBack))))));
+          h("div", {},
+            h("p", { class: "name-it" }, this.l(S.endName)),
+            h("div", { class: "row" },
+              h("a", { class: "button strong", href: "why.html" }, this.l(S.why)),
+              h("button", { type: "button", class: "button", onclick: () => this.comeBack() }, this.l(S.endBack)))),
+          h("div", {},
+            h("p", { class: "ideas" }, endingLines(this.desk.state).map((line) => `${this.l(line.place)} `)),
+            h("p", { class: "measured" }, this.l(S.endMeasured))))));
   }
 
   /** One slip with what this visitor did this morning, in the order of the four things. */
   dayNote() {
-    const { groups, sealed } = whatWasDone(this.desk.state);
+    const { groups } = whatWasDone(this.desk.state);
+    const mark = () => drawing(settings.lang === "ko" ? print("접수", "확인") : print("FRONT", "DESK"), "print-holder");
+    const part = ({ name, lines, seals }) => h("div", {}, h("dt", {}, this.l(name)), h("dd", { class: "hand" }, lines.map((line) => h("p", { class: seals ? "sealed-line" : "" }, seals ? mark() : "", this.l(line)))));
     return h("section", { class: "day-note", "aria-labelledby": "day-note" },
-      h("p", { class: "small" }, this.l(dayName(TODAY))),
-      h("h2", { id: "day-note", class: "hand" }, this.l(S.endNote)),
-      h("dl", {}, groups.map(({ name, lines, seals }) => h("div", {}, h("dt", {}, this.l(name)), h("dd", { class: "hand" }, lines.map((line) => h("p", {}, this.l(line))), seals && sealed ? drawing(settings.lang === "ko" ? print("접수", "확인") : print("FRONT", "DESK"), "print-holder") : "")))));
+      h("header", {}, h("h2", { id: "day-note", class: "hand" }, this.l(S.endNote)), h("p", { class: "small" }, this.l(dayName(TODAY)))),
+      h("div", { class: "day-parts" }, h("dl", {}, part(groups[0])), h("dl", {}, groups.slice(1).map(part))));
   }
 
   comeBack() {

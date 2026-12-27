@@ -61,7 +61,7 @@ const same = (list) => list.filter((one, i) => list.findIndex((other) => other.e
 /**
  * What this visitor did, for the slip at the end: asked, changed by hand, sealed, left.
  *
- * :return: groups of { name, lines }, only those with something in them, and how many seals.
+ * :return: groups of { name, lines }, only those with something in them. The seals carry seals: true.
  */
 export function whatWasDone({ log, done }) {
   const quote = (words) => t(`“${words}”`, `“${words}”`);
@@ -78,8 +78,8 @@ export function whatWasDone({ log, done }) {
   const groups = [
     { name: t("You asked", "하신 부탁"), lines: asked.length ? asked.slice(0, 5) : [t("Nothing, and that was fine.", "없습니다. 괜찮습니다.")] },
     { name: t("You changed by hand", "손으로 고치신 것"), lines: changed.slice(0, 5) },
-    { name: t("You sealed", "찍으신 도장"), seals: true, lines: sealed.length ? sealed.slice(0, 5) : [t("Nothing, so nothing was written down.", "없습니다. 그래서 기록된 초안도 없습니다.")] },
+    { name: t("You sealed", "찍으신 도장"), seals: pressed.length > 0, lines: sealed.length ? sealed.slice(0, 5) : [t("Nothing, so nothing was written down.", "없습니다. 그래서 기록된 초안도 없습니다.")] },
     { name: t("Still on the desk", "책상에 남은 부탁"), lines: [left ? t(`${left} ${left === 1 ? "errand" : "errands"}. They will keep.`, `${left}가지. 나중에 해도 됩니다.`) : t("Nothing.", "없습니다.")] },
   ];
-  return { groups: groups.filter((one) => one.lines.length), sealed: pressed.length };
+  return { groups: groups.filter((one) => one.lines.length) };
 }
