@@ -6,7 +6,7 @@ export const S = {
   brand: t("In Place", "제자리"),
   motto: t("Re-place, not replace.", "대신하지 않고, 제자리에."),
   headline: t("A guest is at the door.", "문밖에 손님이 와 계십니다."),
-  intro: t("A small mountain centre, five errands, and a new AI colleague that shows where every answer is written.", "산속 작은 센터의 접수대입니다. 부탁 다섯 가지와, 답마다 적힌 자리를 보여 주는 새 AI 동료가 있습니다."),
+  intro: t("A mountain centre, five errands, and a new AI colleague that shows its sources.", "산속 센터의 접수대입니다. 부탁 다섯 가지와, 적힌 자리를 보여 주는 새 AI 동료가 있습니다."),
   invented: t("Everyone and everything here is invented.", "여기 나오는 사람과 자료는 모두 지어낸 것입니다."),
   why: t("Why this exists", "만든 까닭"),
   neighbours: t("How other sites ask", "다른 사이트가 묻는 법"),
@@ -120,6 +120,8 @@ export const S = {
   // ending
   endTitle: t("You sit down. The kettle can wait too.", "곁에 앉으셨습니다. 주전자도 조금 기다려도 됩니다."),
   endIntro: t("Behind you, everything is in its place.", "등 뒤에는 모두 제자리에 있습니다."),
+  endNote: t("What you did this morning", "오늘 아침에 하신 일"),
+  moreBelow: t("More below ↓", "아래에 더 있습니다 ↓"),
   endName: t("Re-place, not replace.", "대신하지 않고, 제자리에."),
   endMeasured: t("How much time did this save? Nobody has measured it, so there is no number here. If anyone does, the first thing to measure is time spent with guests.", "시간이 얼마나 줄었을까요? 아무도 재지 않았으니 숫자를 적지 않습니다. 잰다면 가장 먼저 잴 것은 손님 곁에서 보낸 시간입니다."),
   endBack: t("Go back inside", "다시 안으로"),

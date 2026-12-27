@@ -9,8 +9,8 @@ import { S, FINISH } from "./strings.js";
 import { CENTRE, FIRST_DAY, roomsOn } from "./public-facts.js";
 import { errandFor } from "./colleague.js";
 import { Sheets } from "./sheets.js";
-import { endingLines } from "./ending.js";
-import { lights, PORCH, PHOTOS, SEAL, picture, lit, print } from "./art.js";
+import { endingLines, whatWasDone } from "./ending.js";
+import { lights, porch, PHOTOS, SEAL, picture, lit, print } from "./art.js";
 import { ROOM } from "./room-map.js";
 
 const $ = (selector) => document.querySelector(selector);
@@ -55,12 +55,16 @@ class DeskApp {
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape" && this.view.tool && !document.querySelector("dialog[open]")) this.closeTool();
     });
+    $("#sheet").addEventListener("scroll", () => this.hintMore(), { passive: true });
+    window.addEventListener("resize", () => this.hintMore());
     document.fonts?.ready.then(() => this.drawTrace());
   }
 
   setLang(lang) {
     settings.setLang(lang);
     this.fixedWords();
+    document.querySelectorAll("#scene .light-1, #scene .light-2").forEach((old) => old.remove());
+    this.passTime();
     this.drawAll();
     if (!$("#ending").hidden) this.drawEnding();
   }
@@ -160,7 +164,7 @@ class DeskApp {
       let layer = $(`#scene .light-${nth}`);
       if (!layer && !show) continue;
       if (!layer) {
-        layer = lights(nth);
+        layer = lights(nth, settings.lang);
         $("#scene .picture").insertBefore(layer, $("#thing-door"));
       }
       const image = layer.querySelector("img");
@@ -225,6 +229,9 @@ class DeskApp {
   drawMemo() {
     const { done } = this.desk.state;
     const first = ERRANDS.find((errand) => !done[errand.id]);
+    // One strong button at a time: while an answer waits for its next step, that step has it.
+    const [now] = this.answers;
+    const lead = !now || (now.errand && done[now.errand]) ? "button strong" : "button";
     redraw($("#memo"),
       h("h2", { id: "memo-title" }, this.l(S.memo)),
       h("ol", { class: "errands" }, ERRANDS.map((errand) => {
@@ -235,7 +242,7 @@ class DeskApp {
             h("input", { type: "checkbox", checked: finished, "aria-label": `${this.l(S.cross)}: ${this.l(errand.text)}`, title: this.l(finished ? S.crossed : S.cross), data: { f: `tick-${errand.id}` }, onchange: (event) => this.desk.crossOff(errand.id, event.target.checked) }),
             h("span", {}, this.l(errand.text))),
           h("div", { class: "errand-acts" },
-            finished ? "" : h("button", { type: "button", class: errand === first ? "button strong" : "button", data: { f: `ask-${errand.id}` }, onclick: () => this.askWords(this.l(errand.ask), "picked"), "aria-label": errand === first ? null : `${this.l(S.ask)}: ${this.l(errand.text)}` }, this.l(errand === first ? S.ask : S.askShort)),
+            finished ? "" : h("button", { type: "button", class: errand === first ? lead : "button", data: { f: `ask-${errand.id}` }, onclick: () => this.askWords(this.l(errand.ask), "picked"), "aria-label": errand === first ? null : `${this.l(S.ask)}: ${this.l(errand.text)}` }, this.l(errand === first ? S.ask : S.askShort)),
             finished ? "" : h("button", { type: "button", class: "quiet", "aria-expanded": String(open), data: { f: `hand-${errand.id}` }, onclick: () => { this.byHand = open ? "" : errand.id; this.drawMemo(); } }, this.l(S.byHand)),
             ),
           open && !finished ? h("div", { class: "hand-path" }, h("p", {}, this.l(S.handPath)), h("ol", {}, errand.tools.map((tool) => h("li", {}, h("button", { type: "button", class: "quiet", data: { f: `go-${errand.id}-${tool}` }, onclick: () => this.openTool(tool, this.handPage(errand.id, tool)) }, this.l(TOOLS[tool].name)))))) : "");
@@ -440,9 +447,8 @@ class DeskApp {
       draft ? this.draftSlip(draft, answer) : answer.draft ? h("p", { class: "line" }, this.l(S.torn)) : "",
       draft && answer.receipts?.length ? this.receipts(answer) : "",
       answer.handTo ? h("p", { class: "hand-to" }, `${this.l(S.handTo)} `, h("b", {}, this.l(ROLES[answer.handTo]))) : "",
-      this.offers(answer, draft),
       errand?.id === "left" && !this.desk.state.done.left && !this.desk.paperOpened() ? h("p", { class: "line" }, this.l(S.paperFirst)) : "",
-      errand && !this.desk.state.done[errand.id] && (!draft || draft.status === "sealed") ? h("button", { type: "button", class: "button finish", data: { f: `finish-${answer.key}` }, onclick: () => this.desk.crossOff(errand.id) }, this.l(FINISH[errand.id])) : "",
+      this.offers(answer, draft, errand),
       answer.opened?.length ? h("p", { class: "small steps" }, `${this.l(S.opened)} `, answer.opened.map((stop, i) => [i ? " → " : "", h("span", { class: "step" }, h("span", { class: "step-no", "aria-hidden": "true" }, String(i + 1)), this.l(TOOLS[stop.tool].name))])) : "");
   }
 
@@ -476,10 +482,24 @@ class DeskApp {
     return `“${words.length > 90 ? `${words.slice(0, 88)}…` : words}”`;
   }
 
-  offers(answer, draft) {
-    const made = (answer.offers || []).map((offer, i) => {
+  /**
+   * What can be done next. One step is the one to take now, and only that is a strong button:
+   * the seal when a draft waits for it, the paper before anybody is told, else crossing off.
+   * A list to choose from has no such step. What a receipt above already opens is left out.
+   */
+  offers(answer, draft, errand) {
+    const row = (place) => String(place).replace(/^[A-E](?=\d)/, "");
+    const seen = (offer) => offer.do === "open" && (answer.receipts || []).some((one) => one.source === offer.tool && offer.place && row(one.place) === row(offer.place));
+    const list = (answer.offers || []).filter((offer) => !seen(offer));
+    const finish = errand && !this.desk.state.done[errand.id] && (!draft || draft.status === "sealed");
+    const paperFirst = errand?.id === "left" && !this.desk.paperOpened();
+    const choices = list.length > 1 && list.every((offer) => ["request", "ask"].includes(offer.do));
+    const waiting = draft?.status === "draft" && !["held", "disagree"].includes(draft.ruling?.status);
+    const lead = waiting || choices ? -1 : finish && !paperFirst ? "finish" : list.length ? 0 : "finish";
+    const kind = (i) => (i === lead ? "button strong" : choices ? "button" : "quiet");
+    const made = list.map((offer, i) => {
       const data = { f: `of-${answer.key}-${i}` };
-      const button = (label, act) => h("button", { type: "button", class: "button", data, onclick: act }, this.l(label));
+      const button = (label, act) => h("button", { type: "button", class: kind(i), data, onclick: act }, this.l(label));
       if (offer.do === "open") return button(offer.label, () => (offer.tool === "binder" ? this.openTool("binder", offer.place, "", answer) : this.openTool(offer.tool, "", offer.place, answer)));
       if (offer.do === "ask") return button(offer.text, () => this.askWords(this.l(offer.text), "picked"));
       if (offer.do === "request") return button(offer.label, () => this.askRequest(offer.request));
@@ -489,6 +509,7 @@ class DeskApp {
       if (offer.do === "write-rule" && (!draft || draft.status === "draft")) return button(offer.label, () => { this.view.ruleDate = offer.date || "2027-04-26"; this.openTool("schedule", "", "rules", answer); });
       return "";
     }).filter(Boolean);
+    if (finish) made[lead === "finish" ? "unshift" : "push"](h("button", { type: "button", class: `${kind("finish")} finish`, data: { f: `finish-${answer.key}` }, onclick: () => this.desk.crossOff(errand.id) }, this.l(FINISH[errand.id])));
     return made.length ? h("div", { class: "row offers" }, made) : "";
   }
 
@@ -644,8 +665,16 @@ class DeskApp {
         h("div", {}, h("h2", { id: "sheet-title", tabindex: "-1" }, this.l(TOOLS[tool].name)), h("p", { class: "small" }, this.l(TOOLS[tool].where))),
         h("button", { type: "button", class: "button", data: { f: "put-back" }, onclick: () => this.closeTool() }, this.l(S.back))),
       from ? h("p", { class: "checking" }, h("span", { class: "small" }, `${this.l(S.cameFrom)} `), from.before ? h("s", {}, this.l(from.before)) : "", from.before ? " " : "", h("b", {}, this.l(from.main))) : "",
-      h("div", { class: `sheet-body is-${tool}` }, this.sheets.draw(tool)));
+      h("div", { class: `sheet-body is-${tool}` }, this.sheets.draw(tool)),
+      h("button", { type: "button", class: "more-below", tabindex: -1, "aria-hidden": "true", onclick: () => $("#sheet").scrollBy({ top: innerHeight * 0.5, behavior: calm() ? "auto" : "smooth" }) }, h("span", {}, this.l(S.moreBelow))));
+    this.hintMore();
     if (this.view.place) this.circle(this.placeElement(tool, this.view.place), false);
+  }
+
+  /** Say that the open tool goes on below, as long as it does. */
+  hintMore() {
+    const sheet = $("#sheet");
+    sheet.classList.toggle("goes-on", sheet.scrollHeight - sheet.scrollTop - sheet.clientHeight > 40);
   }
 
   placeElement(tool, place) {
@@ -696,15 +725,26 @@ class DeskApp {
 
   drawEnding() {
     $("#ending").replaceChildren(
-      h("div", { class: "porch" }, picture(PORCH)),
+      h("div", { class: "porch" }, picture(porch(settings.lang))),
       h("div", { class: "end-words" },
         h("div", { class: "end-hello" }, h("h1", { tabindex: "-1" }, this.l(S.endTitle)), h("p", { class: "end-intro" }, this.l(S.endIntro))),
-        h("ol", { class: "places" }, endingLines(this.desk.state).map((line) => h("li", {}, h("p", { class: "place-line" }, this.l(line.place)), h("p", {}, this.l(line.did))))),
-        h("p", { class: "name-it" }, this.l(S.endName)),
-        h("p", { class: "measured" }, this.l(S.endMeasured)),
-        h("div", { class: "row" },
-          h("a", { class: "button strong", href: "why.html" }, this.l(S.why)),
-          h("button", { type: "button", class: "button", onclick: () => this.comeBack() }, this.l(S.endBack)))));
+        this.dayNote(),
+        h("div", { class: "closing" },
+          h("p", { class: "name-it" }, this.l(S.endName)),
+          h("p", { class: "ideas" }, endingLines(this.desk.state).map((line) => `${this.l(line.place)} `)),
+          h("p", { class: "measured" }, this.l(S.endMeasured)),
+          h("div", { class: "row" },
+            h("a", { class: "button strong", href: "why.html" }, this.l(S.why)),
+            h("button", { type: "button", class: "button", onclick: () => this.comeBack() }, this.l(S.endBack))))));
+  }
+
+  /** One slip with what this visitor did this morning, in the order of the four things. */
+  dayNote() {
+    const { groups, sealed } = whatWasDone(this.desk.state);
+    return h("section", { class: "day-note", "aria-labelledby": "day-note" },
+      h("p", { class: "small" }, this.l(dayName(TODAY))),
+      h("h2", { id: "day-note", class: "hand" }, this.l(S.endNote)),
+      h("dl", {}, groups.map(({ name, lines, seals }) => h("div", {}, h("dt", {}, this.l(name)), h("dd", { class: "hand" }, lines.map((line) => h("p", {}, this.l(line))), seals && sealed ? drawing(settings.lang === "ko" ? print("접수", "확인") : print("FRONT", "DESK"), "print-holder") : "")))));
   }
 
   comeBack() {

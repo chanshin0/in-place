@@ -4,7 +4,7 @@
 const at = (file) => new URL(`../pictures/${file}`, import.meta.url).href;
 
 /** One picture, light files first. `tall` is another framing for a phone, not a crop. */
-function make({ file, size, tall, sizes = "", alt = "" }, className) {
+function make({ file, size, tall, sizes = "", alt = "", plain = file }, className) {
   const holder = document.createElement("picture");
   holder.className = className;
   const source = (srcset, [width, height], media = "") => {
@@ -20,22 +20,22 @@ function make({ file, size, tall, sizes = "", alt = "" }, className) {
   const image = document.createElement("img");
   [image.width, image.height] = size;
   image.alt = alt;
-  image.src = at(`${file}.webp`);
+  image.src = at(`${plain}.webp`);
   holder.append(image);
   return holder;
 }
 
 export const picture = (one, className = "") => make(one, `render ${className}`.trim());
 
-/** The room again, a little later in the morning. */
-export const lights = (nth) => make({ file: `room-wide-${nth}`, size: [1920, 816], tall: { file: `room-tall-${nth}`, size: [900, 1400] }, sizes: "100vw" }, `light light-${nth}`);
+/** The room again, a little later in the morning. The papers in it are written in one language. */
+export const lights = (nth, lang) => make({ file: `room-wide-${lang}-${nth}`, plain: `room-wide-${lang}-0`, size: [2400, 1100], tall: { file: `room-tall-${lang}-${nth}`, size: [1125, 1720] }, sizes: "100vw" }, `light light-${nth}`);
 
 /** The outline of one thing in the room. It lights up when it is pointed at or open. */
 export const lit = ({ points }) => `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><polygon points="${points}" vector-effect="non-scaling-stroke"/></svg>`;
 
 export const SEAL = { file: "seal", size: [96, 262] };
-/** The porch at the end: two people, tea between them. */
-export const PORCH = { file: "porch-wide", size: [1920, 900], tall: { file: "porch-tall", size: [900, 1120] }, sizes: "100vw" };
+/** The porch at the end: two people with tea, and the desk seen through the open door. */
+export const porch = (lang) => ({ file: `porch-wide-${lang}`, size: [2400, 1100], tall: { file: `porch-tall-${lang}`, size: [1125, 1400] }, sizes: "100vw" });
 
 /** The photographs on the old board. */
 export const PHOTOS = Object.fromEntries(["lanterns", "kimchi", "azalea", "bell", "moon"].map((name) => [name, { file: `photo-${name}`, size: [1100, 688] }]));

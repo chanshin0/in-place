@@ -1,7 +1,8 @@
 // The four lines of the ending. Each one is tied to something this visitor did, read from
 // the morning's own log. Nothing here is counted in minutes, because nobody measured any.
-import { t, say } from "./words.js";
-import { ERRANDS } from "./world.js";
+import { t, say, dayName } from "./words.js";
+import { ERRANDS, TOOLS } from "./world.js";
+import { S } from "./strings.js";
 
 const seals = (log) => log.filter((entry) => entry.act === "seal");
 
@@ -52,4 +53,33 @@ export function endingLines(state) {
     { key: "judgment", place: t("The rules and the last yes stayed with people.", "규칙과 마지막 확인은 사람에게 있습니다."), did: judgment },
     { key: "people", place: t("You went back to the work you are here for.", "사람은 본업으로 돌아왔습니다."), did: people },
   ];
+}
+
+const KINDS = { leave: S.leaveSlip, "group-note": S.groupNote, "place-note": t("A line for the colleague to remember", "동료가 기억할 한 줄"), stay: S.stayLetter };
+const same = (list) => list.filter((one, i) => list.findIndex((other) => other.en === one.en) === i);
+
+/**
+ * What this visitor did, for the slip at the end: asked, changed by hand, sealed, left.
+ *
+ * :return: groups of { name, lines }, only those with something in them, and how many seals.
+ */
+export function whatWasDone({ log, done }) {
+  const quote = (words) => t(`“${words}”`, `“${words}”`);
+  const asked = same(log.filter((entry) => entry.act === "ask" && entry.words).map((entry) => quote(entry.words)));
+  const changed = same(log.filter((entry) => entry.by === "hand" && entry.act === "edit").map((entry) => {
+    const { name } = TOOLS[entry.tool] || { name: S.told };
+    if (entry.tool === "ledger" && entry.was !== undefined) return t(`${name.en}, ${entry.place}: ${entry.was} → ${entry.now}`, `${name.ko} ${entry.place}: ${entry.was} → ${entry.now}`);
+    if (entry.rule) return t(`“${say(entry.rule, "en")}”`, `“${say(entry.rule, "ko")}”`);
+    return name;
+  }));
+  const pressed = seals(log);
+  const sealed = same(pressed.map((entry) => (entry.date ? t(`${KINDS[entry.kind].en}, ${dayName(entry.date).en}`, `${KINDS[entry.kind].ko}, ${dayName(entry.date).ko}`) : KINDS[entry.kind])));
+  const left = ERRANDS.filter((errand) => !done[errand.id]).length;
+  const groups = [
+    { name: t("You asked", "하신 부탁"), lines: asked.length ? asked.slice(0, 5) : [t("Nothing, and that was fine.", "없습니다. 괜찮습니다.")] },
+    { name: t("You changed by hand", "손으로 고치신 것"), lines: changed.slice(0, 5) },
+    { name: t("You sealed", "찍으신 도장"), seals: true, lines: sealed.length ? sealed.slice(0, 5) : [t("Nothing, so nothing was written down.", "없습니다. 그래서 기록된 초안도 없습니다.")] },
+    { name: t("Still on the desk", "책상에 남은 부탁"), lines: [left ? t(`${left} ${left === 1 ? "errand" : "errands"}. They will keep.`, `${left}가지. 나중에 해도 됩니다.`) : t("Nothing.", "없습니다.")] },
+  ];
+  return { groups: groups.filter((one) => one.lines.length), sealed: pressed.length };
 }

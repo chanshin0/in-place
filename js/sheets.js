@@ -97,7 +97,8 @@ export class Sheets {
         h("select", {
           "aria-label": `${this.l(dayName(date))}, ${this.l(POSTS[post])}`, data: { f: `${date}/${post}` },
           onchange: (event) => this.desk.setDuty(date, post, event.target.value),
-        }, options));
+        }, options),
+        value.startsWith("away:") ? h("span", { class: "away-mark", "aria-hidden": "true" }, h("span", { class: "hand" }, this.l(STAFF[awayId].name)), h("b", {}, this.l(S.away))) : "");
     };
     return [
       this.help(S.scheduleHelp),
