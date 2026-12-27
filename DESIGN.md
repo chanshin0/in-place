@@ -6,7 +6,9 @@ feel a room with a job in it, not an app with a chat.
 **The room is the front page.** One wide picture, one short title on the bare part of the wall,
 and one strong button on the paper below it. Everything a visitor reads or writes on is quiet:
 plain paper, dark ink, no decoration behind words. Every thing in the picture has an empty place
-under it, and its name plate goes there, never over the thing. One wood runs from the picture to
+under it, and its name plate goes there, never over the thing. Only the tool the next errand
+needs and the new colleague have a white plate; the others are pale. Longer text is never set on
+bare wood, only on paper. One wood runs from the picture to
 the end of the page.
 
 **Places never move.** The five tools, the pad and the door keep their position. An opened
@@ -17,7 +19,13 @@ comes up as a sheet, and the claim being checked stays at its top.
 **An opened tool is the thing itself, brought close.** The ledger is a screen in its cream
 case. The binder is red cloth, rings and tabs. The schedule hangs from a wooden strip. The board
 is cork with pinned slips and a photograph. The notebook is green cloth and a ruled page. No
-tool is a white panel with a table in it. A tool that goes on below says so ("More below").
+tool is a white panel with a table in it. A tool that goes on below says so ("More below")
+in a strip of its own, not over its words.
+
+**The picture never says something else than the tool.** The screen, the week and the top slip in
+the picture are written over with what the tools say now (`js/live.js`). The notebook's curved
+pages cannot be, so they go out of focus once a line has changed. On the last page the papers
+seen through the door keep their titles and have plain lines for words.
 
 **The light tells how far the morning has got.** Three pictures of the same room lie on top of
 each other: before sunrise with the lamp on, sunrise, morning. Finishing an errand or opening a
@@ -50,7 +58,7 @@ at the hills. The door is always open.
 one bulb in the evening. The same hand made it, and the seal and the type are the same.
 
 **The end is one slip.** Outside, the same doorway is seen from the porch, with the desk and its
-lamp still in it. Below lies a slip with what this visitor asked, changed and sealed, taken from
+lamp still in it. Below lies a slip in two columns with what this visitor asked, changed and sealed, taken from
 the desk's own log. It says so when there was nothing.
 
 **Reading.** Body text is 17px, text contrast at least 4.5:1, targets at least 44px high.
